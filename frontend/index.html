@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TCET Pulse | Intelligent Campus Brain</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="brain-circuit"></i>
+                </div>
+
+                <div>
+                    <h2>TCET Pulse</h2>
+                    <span>Intelligent Campus</span>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <p class="nav-label">MAIN MENU</p>
+
+                <a href="#" class="nav-link active" data-page="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="connect">
+                    <i data-lucide="messages-square"></i>
+                    <span>Campus Connect</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="navigator">
+                    <i data-lucide="map-pin"></i>
+                    <span>Campus Navigator</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="grievance">
+                    <i data-lucide="clipboard-list"></i>
+                    <span>Smart Grievance</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="intelligence">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                    <span>Intelligence</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="assistant">
+                    <i data-lucide="bot"></i>
+                    <span>AI Assistant</span>
+                </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="user-profile">
+                    <div class="avatar">S</div>
+                    <div>
+                        <h4>Student User</h4>
+                        <span>TCET Student</span>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="menu-toggle">
+                        <i data-lucide="menu"></i>
+                    </button>
+
+                    <div>
+                        <h3 id="page-title">Dashboard</h3>
+                        <p>Welcome to your intelligent campus.</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <button class="icon-button">
+                        <i data-lucide="bell"></i>
+                    </button>
+
+                    <div class="avatar">S</div>
+                </div>
+
+            </header>
+
+            <section class="page-content" id="page-content">
+
+                <!-- Dashboard content comes here -->
+
+                <div class="welcome-section">
+                    <div>
+                        <h1>Good afternoon, Student! 👋</h1>
+                        <p>Here's what's happening across your campus today.</p>
+                    </div>
+
+                    <span class="live-status">
+                        <span class="live-dot"></span>
+                        Campus Live
+                    </span>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>
