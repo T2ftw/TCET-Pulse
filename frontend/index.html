@@ -2,133 +2,280 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>TCET Pulse | Campus Intelligence</title>
 
-    <title>TCET Pulse | Intelligent Campus Brain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-
 <body>
 
-    <div class="app-container">
+  <div class="app-shell">
 
-        <!-- Sidebar -->
-        <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar">
+      <a href="index.html" class="brand">
+        <div class="brand-mark"><i data-lucide="activity"></i></div>
+        <div>
+          <span class="brand-name">TCET <b>Pulse</b></span>
+          <span class="brand-caption">INTELLIGENT CAMPUS</span>
+        </div>
+      </a>
 
-            <div class="logo">
-                <div class="logo-icon">
-                    <i data-lucide="brain-circuit"></i>
-                </div>
+      <div class="sidebar-label">WORKSPACE</div>
 
-                <div>
-                    <h2>TCET Pulse</h2>
-                    <span>Intelligent Campus</span>
-                </div>
+      <nav class="side-nav">
+        <a href="index.html" class="nav-link active">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#connect" class="nav-link coming-soon">
+          <i data-lucide="radio-tower"></i>
+          <span>Campus Connect</span>
+          <span class="nav-dot"></span>
+        </a>
+        <a href="#navigator" class="nav-link coming-soon">
+          <i data-lucide="map"></i>
+          <span>Campus Navigator</span>
+        </a>
+        <a href="#grievance" class="nav-link coming-soon">
+          <i data-lucide="message-square-warning"></i>
+          <span>Smart Grievance</span>
+        </a>
+        <a href="#intelligence" class="nav-link coming-soon">
+          <i data-lucide="chart-no-axes-combined"></i>
+          <span>Campus Intelligence</span>
+        </a>
+        <a href="#assistant" class="nav-link coming-soon">
+          <i data-lucide="bot"></i>
+          <span>TCET AI Assistant</span>
+          <span class="ai-tag">AI</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon"><i data-lucide="headset"></i></div>
+          <strong>Need assistance?</strong>
+          <p>Your campus companion is always here to help.</p>
+          <a href="#assistant" class="help-link coming-soon">Get help <i data-lucide="arrow-up-right"></i></a>
+        </div>
+
+        <div class="profile">
+          <div class="avatar">ST</div>
+          <div class="profile-info">
+            <strong>Student Portal</strong>
+            <span>TCET Community</span>
+          </div>
+          <i data-lucide="chevron-down" class="profile-chevron"></i>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="breadcrumb">Workspace <i data-lucide="chevron-right"></i> <strong>Dashboard</strong></div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="system-status"><span></span> All systems operational</div>
+          <button class="icon-button notification-button" id="notificationButton" aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span class="notification-dot"></span>
+          </button>
+          <div class="top-avatar">ST</div>
+        </div>
+      </header>
+
+      <div class="dashboard-content">
+
+        <section class="welcome-section">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR CAMPUS, CONNECTED</div>
+            <h1>Good day, <span>Student.</span> <span class="wave">✦</span></h1>
+            <p class="welcome-description">Here's what's happening across your campus today.</p>
+          </div>
+          <div class="date-card">
+            <div class="date-icon"><i data-lucide="calendar-days"></i></div>
+            <div>
+              <span>TODAY</span>
+              <strong id="currentDate">Loading date...</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-heading">
+          <div>
+            <h2>Campus at a glance</h2>
+            <p>Your campus overview in one place.</p>
+          </div>
+          <span class="live-label"><span></span> LIVE OVERVIEW</span>
+        </section>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon blue"><i data-lucide="users"></i></div>
+              <span class="stat-chip">COMMUNITY</span>
+            </div>
+            <div class="stat-value">2,480<span>+</span></div>
+            <div class="stat-title">Campus community</div>
+            <div class="stat-foot"><i data-lucide="trending-up"></i> Connected campus members</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon purple"><i data-lucide="calendar-check"></i></div>
+              <span class="stat-chip">UPCOMING</span>
+            </div>
+            <div class="stat-value">08</div>
+            <div class="stat-title">Upcoming events</div>
+            <div class="stat-foot"><i data-lucide="calendar-days"></i> Events listed on campus</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon orange"><i data-lucide="clipboard-list"></i></div>
+              <span class="stat-chip">TRACKING</span>
+            </div>
+            <div class="stat-value">12</div>
+            <div class="stat-title">Open grievances</div>
+            <div class="stat-foot"><i data-lucide="clock-3"></i> Awaiting resolution</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon green"><i data-lucide="check-circle-2"></i></div>
+              <span class="stat-chip">RESOLVED</span>
+            </div>
+            <div class="stat-value">94<span>%</span></div>
+            <div class="stat-title">Resolution rate</div>
+            <div class="stat-foot"><i data-lucide="trending-up"></i> Sample dashboard metric</div>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel activity-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Campus activity</h2>
+                <p>A snapshot of campus engagement.</p>
+              </div>
+              <button class="period-select" id="periodSelect">Last 7 days <i data-lucide="chevron-down"></i></button>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="activityChart"></canvas>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot legend-blue"></i> Events</span>
+              <span><i class="legend-dot legend-purple"></i> Engagement</span>
+            </div>
+          </article>
+
+          <article class="panel announcements-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Latest announcements</h2>
+                <p>What's new around campus.</p>
+              </div>
+              <a href="#connect" class="text-link coming-soon">View all <i data-lucide="arrow-up-right"></i></a>
             </div>
 
-            <div class="nav-section">
-                <p class="nav-label">MAIN MENU</p>
+            <div class="announcement-list">
+              <div class="announcement-item">
+                <div class="announcement-icon announcement-blue"><i data-lucide="megaphone"></i></div>
+                <div class="announcement-copy">
+                  <div class="announcement-meta"><span class="announcement-category">GENERAL</span><span>Today</span></div>
+                  <strong>Welcome to TCET Pulse</strong>
+                  <p>Your central hub for campus updates and services.</p>
+                </div>
+              </div>
 
-                <a href="#" class="nav-link active" data-page="dashboard">
-                    <i data-lucide="layout-dashboard"></i>
-                    <span>Dashboard</span>
-                </a>
+              <div class="announcement-item">
+                <div class="announcement-icon announcement-purple"><i data-lucide="calendar-days"></i></div>
+                <div class="announcement-copy">
+                  <div class="announcement-meta"><span class="announcement-category">EVENT</span><span>Upcoming</span></div>
+                  <strong>Campus events and activities</strong>
+                  <p>Keep an eye out for upcoming student activities.</p>
+                </div>
+              </div>
 
-                <a href="#" class="nav-link" data-page="connect">
-                    <i data-lucide="messages-square"></i>
-                    <span>Campus Connect</span>
-                </a>
+              <div class="announcement-item">
+                <div class="announcement-icon announcement-green"><i data-lucide="lightbulb"></i></div>
+                <div class="announcement-copy">
+                  <div class="announcement-meta"><span class="announcement-category">UPDATE</span><span>Notice</span></div>
+                  <strong>Explore campus services</strong>
+                  <p>Discover the tools available through your dashboard.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
 
-                <a href="#" class="nav-link" data-page="navigator">
-                    <i data-lucide="map-pin"></i>
-                    <span>Campus Navigator</span>
-                </a>
-
-                <a href="#" class="nav-link" data-page="grievance">
-                    <i data-lucide="clipboard-list"></i>
-                    <span>Smart Grievance</span>
-                </a>
-
-                <a href="#" class="nav-link" data-page="intelligence">
-                    <i data-lucide="chart-no-axes-combined"></i>
-                    <span>Intelligence</span>
-                </a>
-
-                <a href="#" class="nav-link" data-page="assistant">
-                    <i data-lucide="bot"></i>
-                    <span>AI Assistant</span>
-                </a>
+        <section class="bottom-grid">
+          <article class="panel events-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Upcoming on campus</h2>
+                <p>Keep your calendar in the loop.</p>
+              </div>
+              <a href="#connect" class="text-link coming-soon">All events <i data-lucide="arrow-up-right"></i></a>
             </div>
 
-            <div class="sidebar-bottom">
-                <div class="user-profile">
-                    <div class="avatar">S</div>
-                    <div>
-                        <h4>Student User</h4>
-                        <span>TCET Student</span>
-                    </div>
-                </div>
+            <div class="event-row">
+              <div class="event-date"><strong>18</strong><span>DEC</span></div>
+              <div class="event-details"><strong>Student Community Meetup</strong><span><i data-lucide="map-pin"></i> Main Auditorium</span></div>
+              <span class="event-type">COMMUNITY</span>
             </div>
+            <div class="event-row">
+              <div class="event-date purple-date"><strong>20</strong><span>DEC</span></div>
+              <div class="event-details"><strong>Innovation & Ideas Session</strong><span><i data-lucide="map-pin"></i> Seminar Hall</span></div>
+              <span class="event-type purple-type">ACADEMIC</span>
+            </div>
+            <div class="event-row">
+              <div class="event-date orange-date"><strong>23</strong><span>DEC</span></div>
+              <div class="event-details"><strong>Campus Cultural Activities</strong><span><i data-lucide="map-pin"></i> Open Ground</span></div>
+              <span class="event-type orange-type">CULTURAL</span>
+            </div>
+            <p class="demo-note">Illustrative events for the frontend prototype.</p>
+          </article>
 
-        </aside>
+          <article class="assistant-card">
+            <div class="assistant-orb"><i data-lucide="sparkles"></i></div>
+            <span class="assistant-kicker">MEET YOUR CAMPUS COMPANION</span>
+            <h2>Campus answers.<br><span>One conversation.</span></h2>
+            <p>Find information, explore campus services and get help with your questions.</p>
+            <a href="#assistant" class="assistant-button coming-soon">Explore AI Assistant <i data-lucide="arrow-up-right"></i></a>
+            <div class="assistant-decoration decoration-one"></div>
+            <div class="assistant-decoration decoration-two"></div>
+          </article>
+        </section>
 
-        <!-- Main Content -->
-        <main class="main-content">
+        <footer class="footer">
+          <span>© 2026 TCET Pulse · Intelligent Campus Brain</span>
+          <span>Built for a smarter campus <i data-lucide="heart"></i></span>
+        </footer>
 
-            <header class="topbar">
+      </div>
+    </main>
+  </div>
 
-                <div class="topbar-left">
-                    <button class="menu-toggle" id="menu-toggle">
-                        <i data-lucide="menu"></i>
-                    </button>
+  <div class="toast" id="toast"></div>
 
-                    <div>
-                        <h3 id="page-title">Dashboard</h3>
-                        <p>Welcome to your intelligent campus.</p>
-                    </div>
-                </div>
-
-                <div class="topbar-right">
-                    <button class="icon-button">
-                        <i data-lucide="bell"></i>
-                    </button>
-
-                    <div class="avatar">S</div>
-                </div>
-
-            </header>
-
-            <section class="page-content" id="page-content">
-
-                <!-- Dashboard content comes here -->
-
-                <div class="welcome-section">
-                    <div>
-                        <h1>Good afternoon, Student! 👋</h1>
-                        <p>Here's what's happening across your campus today.</p>
-                    </div>
-
-                    <span class="live-status">
-                        <span class="live-dot"></span>
-                        Campus Live
-                    </span>
-                </div>
-
-            </section>
-
-        </main>
-
-    </div>
-
-    <script src="js/script.js"></script>
-
+  <script src="js/script.js"></script>
+  <script src="js/dashboard.js"></script>
 </body>
 </html>

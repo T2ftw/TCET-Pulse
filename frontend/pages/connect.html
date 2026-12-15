@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Connect | TCET Pulse</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/connect.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon"><i data-lucide="activity"></i></div>
+        <div><h2>TCET Pulse</h2><span>INTELLIGENT CAMPUS</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+        <a class="active" href="connect.html"><i data-lucide="radio"></i> Campus Connect</a>
+        <a href="#"><i data-lucide="map"></i> Campus Navigator</a>
+        <a href="#"><i data-lucide="message-square"></i> Smart Grievance</a>
+        <a href="#"><i data-lucide="chart-no-axes-combined"></i> Campus Intelligence</a>
+        <a href="#"><i data-lucide="bot"></i> TCET AI Assistant</a>
+      </nav>
+      <div class="sidebar-footer">TCET Pulse · Student Portal</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <span class="breadcrumb">Workspace / Campus Connect</span>
+          <h3>Campus Connect</h3>
+        </div>
+        <div class="topbar-status"><span></span> Campus Online</div>
+      </header>
+
+      <section class="connect-hero">
+        <div>
+          <span class="eyebrow">YOUR CAMPUS, CONNECTED</span>
+          <h1>What's happening<br>around campus?</h1>
+          <p>Stay updated with announcements, discover events, and never miss a campus moment.</p>
+        </div>
+        <div class="hero-icon"><i data-lucide="radio-tower"></i></div>
+      </section>
+
+      <section class="connect-stats">
+        <article class="connect-stat">
+          <span>Announcements</span><strong>08</strong><small>Latest campus updates</small>
+        </article>
+        <article class="connect-stat">
+          <span>Upcoming Events</span><strong>06</strong><small>Events to explore</small>
+        </article>
+        <article class="connect-stat">
+          <span>Active Clubs</span><strong>12</strong><small>Communities to join</small>
+        </article>
+      </section>
+
+      <section class="connect-section">
+        <div class="section-heading">
+          <div><span class="eyebrow">CAMPUS BULLETIN</span><h2>Latest Announcements</h2></div>
+          <span class="live-label">● LATEST UPDATES</span>
+        </div>
+        <div class="announcement-grid" id="announcementList"></div>
+      </section>
+
+      <section class="connect-section">
+        <div class="section-heading">
+          <div><span class="eyebrow">MARK YOUR CALENDAR</span><h2>Discover Events</h2></div>
+        </div>
+
+        <div class="event-controls">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input id="eventSearch" type="search" placeholder="Search events...">
+          </div>
+          <div class="filter-buttons" id="eventFilters">
+            <button class="filter active" data-filter="All">All</button>
+            <button class="filter" data-filter="Technical">Technical</button>
+            <button class="filter" data-filter="Cultural">Cultural</button>
+            <button class="filter" data-filter="Sports">Sports</button>
+          </div>
+        </div>
+
+        <div class="event-grid" id="eventList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="eventModal">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      <span class="eyebrow">EVENT DETAILS</span>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDescription"></p>
+      <div class="modal-meta" id="modalMeta"></div>
+      <button class="register-btn" id="registerBtn">Register Interest</button>
+      <p class="modal-note" id="modalNote">Demo interaction. Registration is not yet connected to a database.</p>
+    </div>
+  </div>
+
+  <script src="../js/connect.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>
