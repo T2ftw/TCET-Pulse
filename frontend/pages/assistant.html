@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TCET AI Assistant | TCET Pulse</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/modules.css">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a href="/" class="brand">
+        <div class="brand-mark"><i data-lucide="activity"></i></div>
+        <div>
+          <span class="brand-name">TCET <b>Pulse</b></span>
+          <span class="brand-caption">INTELLIGENT CAMPUS</span>
+        </div>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a href="/" class="nav-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a href="/connect" class="nav-link"><i data-lucide="radio-tower"></i><span>Campus Connect</span><span class="nav-dot"></span></a>
+        <a href="/navigator" class="nav-link"><i data-lucide="map"></i><span>Campus Navigator</span></a>
+        <a href="/grievance" class="nav-link"><i data-lucide="message-square-warning"></i><span>Smart Grievance</span></a>
+        <a href="/intelligence" class="nav-link"><i data-lucide="chart-no-axes-combined"></i><span>Campus Intelligence</span></a>
+        <a href="/assistant" class="nav-link active"><i data-lucide="bot"></i><span>TCET AI Assistant</span><span class="ai-tag">AI</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon"><i data-lucide="database"></i></div>
+          <strong>Live DB Grounded</strong>
+          <p>Responses query real SQLite tables via <code>POST /api/assistant</code>.</p>
+          <a href="/navigator" class="help-link">Open Map <i data-lucide="arrow-up-right"></i></a>
+        </div>
+        <button class="profile profile-btn" id="profileTrigger" type="button">
+          <div class="avatar" id="sidebarAvatar">ST</div>
+          <div class="profile-info">
+            <strong id="sidebarUserName">Guest Student</strong>
+            <span id="sidebarUserRole">Click to sign in</span>
+          </div>
+          <i data-lucide="chevron-down" class="profile-chevron"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+          <div class="breadcrumb">Workspace <i data-lucide="chevron-right"></i> <strong>TCET AI Assistant</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="system-status"><span></span> Assistant Online</div>
+          <button class="icon-button notification-button" id="notificationButton" aria-label="Notifications"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+          <button class="auth-chip-btn" id="topAuthBtn" type="button"><i data-lucide="log-in"></i> <span>Sign In</span></button>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <section class="assistant-layout">
+          <div class="chat-shell">
+            <div class="chat-header">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="assistant-orb" style="margin:0;"><i data-lucide="sparkles"></i></div>
+                <div>
+                  <strong style="font-family:var(--heading);font-size:15px;">TCET Pulse Campus Assistant</strong>
+                  <span style="display:block;font-size:11px;color:var(--muted);">Python FAQ + Live SQLite Query Engine</span>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="clearChatBtn" type="button"><i data-lucide="trash-2"></i> Clear</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages"></div>
+
+            <form class="chat-composer" id="chatForm">
+              <input class="input" id="chatInput" type="text" placeholder="Ask about rooms, labs, events, notices, or complaints..." autocomplete="off">
+              <button class="btn btn-primary" id="chatSendBtn" type="submit"><i data-lucide="send"></i> Send</button>
+            </form>
+          </div>
+
+          <aside style="display:grid;gap:16px;align-content:start;">
+            <div class="panel">
+              <h2 style="font-family:var(--heading);font-size:14px;margin-bottom:6px;">Suggested Prompts</h2>
+              <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px;">Click any prompt to query live campus records.</p>
+              <div style="display:grid;gap:8px;">
+                <button class="prompt-chip" type="button" data-quick-prompt="Where is the Computer Engineering department?">Where is the Computer Engineering department?</button>
+                <button class="prompt-chip" type="button" data-quick-prompt="Which laboratories are available?">Which laboratories are available?</button>
+                <button class="prompt-chip" type="button" data-quick-prompt="What events are happening soon?">What events are happening soon?</button>
+                <button class="prompt-chip" type="button" data-quick-prompt="How many complaints are pending?">How many complaints are pending?</button>
+                <button class="prompt-chip" type="button" data-quick-prompt="What are the Central Library timings?">What are the Central Library timings?</button>
+                <button class="prompt-chip" type="button" data-quick-prompt="How do I report a broken projector?">How do I report a broken projector?</button>
+                <button class="prompt-chip" type="button" data-quick-prompt="Latest campus announcements">Latest campus announcements</button>
+                <button class="prompt-chip" type="button" data-quick-prompt="Can I test Admin features?">Can I test Admin features?</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h2 style="font-family:var(--heading);font-size:14px;margin-bottom:8px;">How it works</h2>
+              <p style="font-size:12px;color:var(--muted);line-height:1.6;">
+                Every question is tokenized in Python, matched against live SQLite tables
+                (<code>facilities</code>, <code>events</code>, <code>announcements</code>,
+                <code>complaints</code>, and <code>faqs</code>), and answered with source attribution
+                and deep links to the right campus module.
+              </p>
+            </div>
+          </aside>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/script.js"></script>
+  <script src="/js/assistant.js"></script>
+</body>
+</html>

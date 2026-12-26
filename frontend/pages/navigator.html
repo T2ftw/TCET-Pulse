@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Navigator | TCET Pulse</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/modules.css">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a href="/" class="brand">
+        <div class="brand-mark"><i data-lucide="activity"></i></div>
+        <div>
+          <span class="brand-name">TCET <b>Pulse</b></span>
+          <span class="brand-caption">INTELLIGENT CAMPUS</span>
+        </div>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a href="/" class="nav-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a href="/connect" class="nav-link"><i data-lucide="radio-tower"></i><span>Campus Connect</span><span class="nav-dot"></span></a>
+        <a href="/navigator" class="nav-link active"><i data-lucide="map"></i><span>Campus Navigator</span></a>
+        <a href="/grievance" class="nav-link"><i data-lucide="message-square-warning"></i><span>Smart Grievance</span></a>
+        <a href="/intelligence" class="nav-link"><i data-lucide="chart-no-axes-combined"></i><span>Campus Intelligence</span></a>
+        <a href="/assistant" class="nav-link"><i data-lucide="bot"></i><span>TCET AI Assistant</span><span class="ai-tag">AI</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon"><i data-lucide="compass"></i></div>
+          <strong>Lost on campus?</strong>
+          <p>Click any glowing pin on the map or compute walking directions.</p>
+          <a href="/assistant" class="help-link">Ask Assistant <i data-lucide="arrow-up-right"></i></a>
+        </div>
+        <button class="profile profile-btn" id="profileTrigger" type="button">
+          <div class="avatar" id="sidebarAvatar">ST</div>
+          <div class="profile-info">
+            <strong id="sidebarUserName">Guest Student</strong>
+            <span id="sidebarUserRole">Click to sign in</span>
+          </div>
+          <i data-lucide="chevron-down" class="profile-chevron"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+          <div class="breadcrumb">Workspace <i data-lucide="chevron-right"></i> <strong>Campus Navigator</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="system-status"><span></span> Interactive Map Ready</div>
+          <button class="icon-button notification-button" id="notificationButton" aria-label="Notifications"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+          <button class="auth-chip-btn" id="topAuthBtn" type="button"><i data-lucide="log-in"></i> <span>Sign In</span></button>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <section class="page-hero">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> CAMPUS NAVIGATOR</div>
+            <h1>Find Departments, Labs &amp; <span>Directions</span></h1>
+            <p>Explore TCET's interactive wing layout, check facility status and timings, and generate step-by-step walking routes via Python.</p>
+          </div>
+        </section>
+
+        <section class="navigator-layout">
+          <!-- Interactive SVG Map -->
+          <div class="panel">
+            <div class="panel-header" style="margin-bottom:14px;">
+              <div>
+                <h2>Interactive Campus Wing Map</h2>
+                <p>Click any pin to inspect room details, status, and utilization.</p>
+              </div>
+              <span class="badge badge-cyan">18 Mapped Locations</span>
+            </div>
+
+            <div class="campus-map-box">
+              <svg class="campus-map-svg" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.06)" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect width="800" height="440" fill="url(#grid)" rx="12"/>
+
+                <!-- Campus Building Wings -->
+                <!-- North Wing / Main Block -->
+                <rect x="95" y="55" width="370" height="115" rx="16" fill="#131f37" stroke="rgba(99,140,255,0.28)" stroke-width="1.5"/>
+                <text x="115" y="80" fill="#7d95be" font-size="11" font-weight="700" letter-spacing="1.2">MAIN BLOCK · NORTH WING</text>
+
+                <!-- East Wing Sports -->
+                <rect x="520" y="55" width="215" height="125" rx="16" fill="#122130" stroke="rgba(255,107,129,0.28)" stroke-width="1.5"/>
+                <text x="540" y="80" fill="#d994a2" font-size="11" font-weight="700" letter-spacing="1.2">SPORTS TURF · EAST</text>
+
+                <!-- West Wing Academic Block A -->
+                <rect x="95" y="200" width="190" height="175" rx="16" fill="#141e38" stroke="rgba(154,123,255,0.28)" stroke-width="1.5"/>
+                <text x="112" y="224" fill="#a99bd9" font-size="10.5" font-weight="700" letter-spacing="1">ACADEMIC BLOCK A</text>
+
+                <!-- Central Atrium -->
+                <rect x="310" y="195" width="105" height="100" rx="16" fill="#142336" stroke="rgba(255,184,107,0.28)" stroke-width="1.5"/>
+                <text x="325" y="220" fill="#deb68b" font-size="9.5" font-weight="700" letter-spacing="1">ATRIUM</text>
+
+                <!-- East Academic Block B -->
+                <rect x="440" y="200" width="295" height="105" rx="16" fill="#151f38" stroke="rgba(154,123,255,0.3)" stroke-width="1.5"/>
+                <text x="460" y="224" fill="#b4a0f0" font-size="10.5" font-weight="700" letter-spacing="1">ACADEMIC BLOCK B · LABS</text>
+
+                <!-- South Court -->
+                <rect x="310" y="315" width="425" height="90" rx="16" fill="#12242c" stroke="rgba(66,214,164,0.28)" stroke-width="1.5"/>
+                <text x="330" y="340" fill="#77cfaf" font-size="10.5" font-weight="700" letter-spacing="1">SOUTH COURT · AMENITIES &amp; AMPHITHEATRE</text>
+
+                <!-- Walkways -->
+                <path d="M 285 245 L 310 245 M 415 245 L 440 245 M 362 170 L 362 195 M 362 295 L 362 315" stroke="rgba(148,163,184,0.28)" stroke-width="4" stroke-dasharray="4 4"/>
+
+                <!-- Route line overlay -->
+                <g id="routeLineLayer"></g>
+
+                <!-- Dynamic Pins Layer -->
+                <g id="mapPinsLayer"></g>
+              </svg>
+            </div>
+
+            <div class="map-legend">
+              <span><i class="legend-dot" style="background:#638cff;"></i> Department</span>
+              <span><i class="legend-dot" style="background:#9a7bff;"></i> Lab</span>
+              <span><i class="legend-dot" style="background:#ffb86b;"></i> Hall</span>
+              <span><i class="legend-dot" style="background:#5ce1e6;"></i> Office</span>
+              <span><i class="legend-dot" style="background:#42d6a4;"></i> Amenity</span>
+              <span><i class="legend-dot" style="background:#ff6b81;"></i> Sports</span>
+            </div>
+          </div>
+
+          <!-- Selected Info + Route Finder -->
+          <div style="display:grid;gap:18px;align-content:start;">
+            <div class="panel" id="selectedFacilityPanel" style="display:grid;gap:10px;">
+              <p style="color:var(--muted);">Select a pin on the map to view facility details.</p>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header" style="margin-bottom:12px;">
+                <div>
+                  <h2>Step-by-Step Directions</h2>
+                  <p>Calculated server-side by <code>navigator/service.py</code>.</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="routeFrom">Starting Point</label>
+                  <select class="select" id="routeFrom"></select>
+                </div>
+                <div class="form-group">
+                  <label for="routeTo">Destination</label>
+                  <select class="select" id="routeTo"></select>
+                </div>
+                <button class="btn btn-primary" id="findRouteBtn" type="button"><i data-lucide="route"></i> Calculate Route</button>
+              </div>
+              <div id="routeResult"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Directory -->
+        <section>
+          <div class="section-heading">
+            <div><h2>Campus Facilities Directory</h2><p id="facilityCountLabel">Loading facilities...</p></div>
+          </div>
+          <div class="toolbar">
+            <div class="search-input-wrap">
+              <i data-lucide="search"></i>
+              <input class="input" id="facilitySearch" type="search" placeholder="Search department, lab, room number...">
+            </div>
+            <div class="pill-group" id="facilityTypeFilters">
+              <button class="pill-btn active" data-type="All" type="button">All</button>
+              <button class="pill-btn" data-type="Department" type="button">Departments</button>
+              <button class="pill-btn" data-type="Lab" type="button">Labs</button>
+              <button class="pill-btn" data-type="Hall" type="button">Halls</button>
+              <button class="pill-btn" data-type="Office" type="button">Offices</button>
+              <button class="pill-btn" data-type="Amenity" type="button">Amenities</button>
+            </div>
+            <select class="select" id="floorFilter" style="width:auto;min-width:130px;">
+              <option value="All">All Floors</option>
+              <option value="Ground">Ground</option>
+              <option value="Floor 1">Floor 1</option>
+              <option value="Floor 2">Floor 2</option>
+              <option value="Floor 3">Floor 3</option>
+              <option value="Floor 4">Floor 4</option>
+              <option value="Floor 5">Floor 5</option>
+            </select>
+          </div>
+          <div class="card-grid-3" id="facilityDirectory"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/script.js"></script>
+  <script src="/js/navigator.js"></script>
+</body>
+</html>

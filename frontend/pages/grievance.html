@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Grievance | TCET Pulse</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/modules.css">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a href="/" class="brand">
+        <div class="brand-mark"><i data-lucide="activity"></i></div>
+        <div>
+          <span class="brand-name">TCET <b>Pulse</b></span>
+          <span class="brand-caption">INTELLIGENT CAMPUS</span>
+        </div>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a href="/" class="nav-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a href="/connect" class="nav-link"><i data-lucide="radio-tower"></i><span>Campus Connect</span><span class="nav-dot"></span></a>
+        <a href="/navigator" class="nav-link"><i data-lucide="map"></i><span>Campus Navigator</span></a>
+        <a href="/grievance" class="nav-link active"><i data-lucide="message-square-warning"></i><span>Smart Grievance</span></a>
+        <a href="/intelligence" class="nav-link"><i data-lucide="chart-no-axes-combined"></i><span>Campus Intelligence</span></a>
+        <a href="/assistant" class="nav-link"><i data-lucide="bot"></i><span>TCET AI Assistant</span><span class="ai-tag">AI</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon"><i data-lucide="cpu"></i></div>
+          <strong>Auto-Triage Enabled</strong>
+          <p>Python scores urgency and assigns SLAs automatically on submit.</p>
+          <a href="/intelligence" class="help-link">View Analytics <i data-lucide="arrow-up-right"></i></a>
+        </div>
+        <button class="profile profile-btn" id="profileTrigger" type="button">
+          <div class="avatar" id="sidebarAvatar">ST</div>
+          <div class="profile-info">
+            <strong id="sidebarUserName">Guest Student</strong>
+            <span id="sidebarUserRole">Click to sign in</span>
+          </div>
+          <i data-lucide="chevron-down" class="profile-chevron"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+          <div class="breadcrumb">Workspace <i data-lucide="chevron-right"></i> <strong>Smart Grievance</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="system-status"><span></span> NLP Classifier Active</div>
+          <button class="icon-button notification-button" id="notificationButton" aria-label="Notifications"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+          <button class="auth-chip-btn" id="topAuthBtn" type="button"><i data-lucide="log-in"></i> <span>Sign In</span></button>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <section class="page-hero">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> SMART GRIEVANCE SYSTEM</div>
+            <h1>Report Issues with <span>Python Auto-Triage</span></h1>
+            <p>Submit campus complaints and watch our rule-based NLP engine classify category, priority, urgency score, department routing, and SLA in real time.</p>
+          </div>
+        </section>
+
+        <div class="alert-banner info" id="adminHintBanner">
+          <i data-lucide="info" style="width:16px;height:16px;flex-shrink:0;"></i>
+          <span>Want to resolve or update complaint statuses? Click <strong>Sign In</strong> → <strong>Demo Admin</strong> to unlock Admin controls.</span>
+        </div>
+
+        <section class="grievance-top-grid">
+          <!-- Submission Form -->
+          <div class="panel">
+            <div class="panel-header" style="margin-bottom:14px;">
+              <div>
+                <h2>Submit a Campus Complaint</h2>
+                <p>Persisted instantly in SQLite with a unique tracking code.</p>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
+              <span style="font-size:11px;color:var(--muted);align-self:center;">Try sample:</span>
+              <button type="button" class="pill-btn" data-sample-issue="projector">Broken Projector</button>
+              <button type="button" class="pill-btn" data-sample-issue="safety">Socket Spark</button>
+              <button type="button" class="pill-btn" data-sample-issue="wifi">Wi-Fi Down</button>
+            </div>
+
+            <form id="grievanceForm" class="form-grid">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="compTitle">Issue Title *</label>
+                  <input class="input" id="compTitle" required placeholder="e.g. Projector flickering in Seminar Hall">
+                </div>
+                <div class="form-group">
+                  <label for="compLocation">Campus Location *</label>
+                  <input class="input" id="compLocation" required placeholder="e.g. Academic Block B · Lab 204">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="compDesc">Detailed Description *</label>
+                <textarea class="textarea" id="compDesc" required placeholder="Describe what happened, how urgent it is, and whether classes/exams are impacted..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="compReporter">Your Name (optional if signed in)</label>
+                <input class="input" id="compReporter" placeholder="Leave blank to use your signed-in account or Anonymous">
+              </div>
+
+              <button class="btn btn-primary" id="submitGrievanceBtn" type="submit">
+                <i data-lucide="send"></i> Analyze &amp; Submit Complaint
+              </button>
+            </form>
+          </div>
+
+          <!-- Real-Time AI Classification Preview -->
+          <div class="ai-preview-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="badge badge-purple"><i data-lucide="sparkles" style="width:12px;height:12px;"></i> LIVE PYTHON NLP PREVIEW</span>
+              <span style="font-size:10px;color:#b2a8ff;">POST /api/complaints/classify</span>
+            </div>
+            <h2 style="font-family:var(--heading);font-size:19px;">Automatic Classification Preview</h2>
+            <div id="nlpPreviewBody" style="display:grid;gap:14px;">
+              <p style="color:#b8c0de;font-size:12.5px;line-height:1.6;">
+                Start typing your issue title or description. Our Python classifier (<code style="color:#9eb8ff;">intelligence/classifier.py</code>)
+                will instantly predict the category, urgency score, priority level, target department, and SLA response time.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Complaints Ledger -->
+        <section class="panel">
+          <div class="panel-header" style="margin-bottom:14px;flex-wrap:wrap;">
+            <div>
+              <h2>Live Grievance Tracker</h2>
+              <p id="complaintCountLabel">Loading tickets...</p>
+            </div>
+            <a href="/intelligence" class="btn btn-secondary btn-sm"><i data-lucide="bar-chart-3"></i> View Intelligence Charts</a>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-input-wrap">
+              <i data-lucide="search"></i>
+              <input class="input" id="complaintSearch" type="search" placeholder="Search code, issue, room...">
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <select class="select" id="filterStatus" style="width:auto;min-width:135px;">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+              <select class="select" id="filterPriority" style="width:auto;min-width:135px;">
+                <option value="All">All Priorities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Issue &amp; Resolution</th>
+                  <th>Location</th>
+                  <th>Category / Cell</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th id="adminActionHeader" style="display:none;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="complaintsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Admin Status Update Modal -->
+  <div class="modal-backdrop" id="adminComplaintModal">
+    <div class="modal-dialog" style="max-width:460px;">
+      <button class="modal-close-btn" id="closeEditModal" aria-label="Close"><i data-lucide="x"></i></button>
+      <h2 id="editModalTitle">Manage Complaint</h2>
+      <p id="editModalSub" style="color:var(--muted);font-size:12.5px;margin-bottom:16px;"></p>
+      <form id="adminUpdateForm" class="form-grid">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editStatus">Status</label>
+            <select class="select" id="editStatus">
+              <option>Pending</option>
+              <option>In Progress</option>
+              <option>Resolved</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editPriority">Priority</label>
+            <select class="select" id="editPriority">
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Critical</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editNote">Resolution / Update Note</label>
+          <textarea class="textarea" id="editNote" placeholder="e.g. Technician replaced projector HDMI cable and verified display."></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/script.js"></script>
+  <script src="/js/grievance.js"></script>
+</body>
+</html>

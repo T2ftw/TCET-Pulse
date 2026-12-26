@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Intelligence | TCET Pulse</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/modules.css">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a href="/" class="brand">
+        <div class="brand-mark"><i data-lucide="activity"></i></div>
+        <div>
+          <span class="brand-name">TCET <b>Pulse</b></span>
+          <span class="brand-caption">INTELLIGENT CAMPUS</span>
+        </div>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a href="/" class="nav-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a href="/connect" class="nav-link"><i data-lucide="radio-tower"></i><span>Campus Connect</span><span class="nav-dot"></span></a>
+        <a href="/navigator" class="nav-link"><i data-lucide="map"></i><span>Campus Navigator</span></a>
+        <a href="/grievance" class="nav-link"><i data-lucide="message-square-warning"></i><span>Smart Grievance</span></a>
+        <a href="/intelligence" class="nav-link active"><i data-lucide="chart-no-axes-combined"></i><span>Campus Intelligence</span></a>
+        <a href="/assistant" class="nav-link"><i data-lucide="bot"></i><span>TCET AI Assistant</span><span class="ai-tag">AI</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon"><i data-lucide="file-spreadsheet"></i></div>
+          <strong>Need a report?</strong>
+          <p>Export the full complaint dataset directly from Python as CSV.</p>
+          <a href="/api/analytics/export" class="help-link">Download CSV <i data-lucide="download"></i></a>
+        </div>
+        <button class="profile profile-btn" id="profileTrigger" type="button">
+          <div class="avatar" id="sidebarAvatar">ST</div>
+          <div class="profile-info">
+            <strong id="sidebarUserName">Guest Student</strong>
+            <span id="sidebarUserRole">Click to sign in</span>
+          </div>
+          <i data-lucide="chevron-down" class="profile-chevron"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+          <div class="breadcrumb">Workspace <i data-lucide="chevron-right"></i> <strong>Campus Intelligence</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="system-status"><span></span> Analytics Engine Ready</div>
+          <button class="icon-button notification-button" id="notificationButton" aria-label="Notifications"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+          <button class="auth-chip-btn" id="topAuthBtn" type="button"><i data-lucide="log-in"></i> <span>Sign In</span></button>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <section class="page-hero">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> CAMPUS INTELLIGENCE · USP</div>
+            <h1>Data-Driven <span>Campus Insights</span></h1>
+            <p>Live visual analytics computed by <code>intelligence/analytics.py</code> — combining grievance categories, priority distribution, recurring hotspots, department SLA performance, and facility load.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-secondary" id="refreshAnalyticsBtn" type="button"><i data-lucide="refresh-cw"></i> Refresh Data</button>
+            <a class="btn btn-primary" href="/api/analytics/export"><i data-lucide="download"></i> Export CSV Report</a>
+          </div>
+        </section>
+
+        <section class="stats-grid" style="margin-bottom:22px;">
+          <article class="stat-card">
+            <div class="stat-top"><div class="stat-icon blue"><i data-lucide="layers"></i></div><span class="stat-chip">TOTAL</span></div>
+            <div class="stat-value" id="intTotal">--</div>
+            <div class="stat-title">Total grievances logged</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><div class="stat-icon orange"><i data-lucide="alert-circle"></i></div><span class="stat-chip">ACTIVE</span></div>
+            <div class="stat-value" id="intOpen">--</div>
+            <div class="stat-title">Pending &amp; in progress</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><div class="stat-icon green"><i data-lucide="check-circle-2"></i></div><span class="stat-chip">EFFICIENCY</span></div>
+            <div class="stat-value" id="intRate">--</div>
+            <div class="stat-title">Resolution rate</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><div class="stat-icon purple"><i data-lucide="gauge"></i></div><span class="stat-chip">NLP SCORE</span></div>
+            <div class="stat-value" id="intUrgency">--</div>
+            <div class="stat-title">Average urgency score</div>
+          </article>
+        </section>
+
+        <section style="margin-bottom:20px;">
+          <div class="section-heading">
+            <div><h2>Automated Python Insights</h2><p>Narratives generated dynamically from live SQLite records.</p></div>
+            <span class="live-label"><span></span> INTELLIGENCE BRIEF</span>
+          </div>
+          <div class="insights-grid" id="insightsGrid"></div>
+        </section>
+
+        <section class="charts-grid-2">
+          <div class="panel">
+            <div class="panel-header"><div><h2>Complaints by Category</h2><p>Distribution of issue domains across campus.</p></div></div>
+            <div class="chart-box"><canvas id="catChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div><h2>Priority Breakdown</h2><p>Auto-assigned by Python NLP urgency scoring.</p></div></div>
+            <div class="chart-box"><canvas id="prioChart"></canvas></div>
+          </div>
+        </section>
+
+        <section class="charts-grid-2">
+          <div class="panel">
+            <div class="panel-header"><div><h2>Reported vs Resolved Trend</h2><p>Chronological complaint activity by date.</p></div></div>
+            <div class="chart-box"><canvas id="trendChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div><h2>Peak Facility Utilization</h2><p>Highest-load campus rooms, labs, and amenities.</p></div></div>
+            <div class="chart-box"><canvas id="usageChart"></canvas></div>
+          </div>
+        </section>
+
+        <section class="charts-grid-2">
+          <div class="panel">
+            <div class="panel-header"><div><h2>Recurring Problem Hotspots</h2><p>Locations ranked by open issues and peak urgency.</p></div></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Location</th><th>Top Category</th><th>Total</th><th>Open</th><th>Peak Score</th></tr>
+                </thead>
+                <tbody id="hotspotsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div><h2>Department SLA Workload</h2><p>Resolution progress per maintenance cell.</p></div></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Department</th><th>Tickets</th><th>Open</th><th>Avg SLA</th><th>Resolved %</th></tr>
+                </thead>
+                <tbody id="deptTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/script.js"></script>
+  <script src="/js/intelligence.js"></script>
+</body>
+</html>

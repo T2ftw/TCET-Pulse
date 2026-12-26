@@ -1,74 +1,89 @@
+/**
+ * Shared App Shell interactions: sidebar drawer, live notifications popover,
+ * auth triggers, and session hydration across all TCET Pulse pages.
+ */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Activate Lucide icons
-  if (window.lucide) {
-    lucide.createIcons();
-  }
+  window.Pulse.refreshIcons();
+  window.showPulseToast = window.Pulse.showToast;
 
   const sidebar = document.getElementById("sidebar");
   const menuToggle = document.getElementById("menuToggle");
-  const toast = document.getElementById("toast");
 
-  // Toast notification
-  let toastTimer;
-
-  function showToast(message) {
-    if (!toast) return;
-
-    toast.textContent = message;
-    toast.classList.add("show");
-
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.classList.remove("show");
-    }, 2600);
-  }
-
-  // Mobile sidebar
   if (menuToggle && sidebar) {
-    menuToggle.addEventListener("click", () => {
+    menuToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
       sidebar.classList.toggle("open");
     });
 
     document.addEventListener("click", (event) => {
-      const clickedInsideSidebar = sidebar.contains(event.target);
-      const clickedMenu = menuToggle.contains(event.target);
-
       if (
         window.innerWidth <= 900 &&
-        !clickedInsideSidebar &&
-        !clickedMenu
+        sidebar.classList.contains("open") &&
+        !sidebar.contains(event.target) &&
+        !menuToggle.contains(event.target)
       ) {
         sidebar.classList.remove("open");
       }
     });
   }
 
-  // Future sections
-  document.querySelectorAll(".coming-soon").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-
-      const label = link.querySelector("span")?.textContent ||
-        link.textContent.trim();
-
-      showToast(`${label} is coming soon. Stay tuned!`);
-
-      if (sidebar) {
-        sidebar.classList.remove("open");
-      }
-    });
+  // Wire auth modal triggers
+  ["profileTrigger", "topAuthBtn"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", () => window.Pulse.openAuthModal());
   });
 
-  // Notification button
-  const notificationButton = document.getElementById("notificationButton");
+  // Notification popover backed by live urgent complaints & pinned announcements
+  const notifBtn = document.getElementById("notificationButton");
+  if (notifBtn) {
+    let popover = document.getElementById("notifPopover");
+    if (!popover) {
+      popover = document.createElement("div");
+      popover.id = "notifPopover";
+      popover.className = "notif-popover";
+      notifBtn.parentElement.classList.add("notif-wrapper");
+      notifBtn.parentElement.appendChild(popover);
+    }
 
-  if (notificationButton) {
-    notificationButton.addEventListener("click", () => {
-      showToast("You're all caught up! No new notifications.");
+    notifBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const willShow = !popover.classList.contains("show");
+      popover.classList.toggle("show", willShow);
+      if (willShow) {
+        popover.innerHTML = `<div class="notif-item"><span>Loading live alerts...</span></div>`;
+        try {
+          const data = await window.Pulse.api("/api/dashboard?period=7d");
+          const items = [
+            ...(data.urgent_complaints || []).slice(0, 2).map((c) => `
+              <a href="/grievance" class="notif-item">
+                <strong>${window.Pulse.escapeHtml(c.priority)} · ${window.Pulse.escapeHtml(c.title)}</strong>
+                <span>${window.Pulse.escapeHtml(c.location)} · ${window.Pulse.escapeHtml(c.status)}</span>
+              </a>
+            `),
+            ...(data.announcements || []).slice(0, 2).map((a) => `
+              <a href="/connect" class="notif-item">
+                <strong>${window.Pulse.escapeHtml(a.title)}</strong>
+                <span>${window.Pulse.escapeHtml(a.category)} · ${window.Pulse.escapeHtml(a.event_date)}</span>
+              </a>
+            `),
+          ];
+          popover.innerHTML = items.length
+            ? `<div style="font-size:10px;font-weight:700;color:#93a9ff;letter-spacing:1px;padding:4px 8px 8px;">LIVE CAMPUS ALERTS</div>${items.join("")}`
+            : `<div class="notif-item"><span>You're all caught up!</span></div>`;
+        } catch {
+          popover.innerHTML = `<div class="notif-item"><span>Unable to fetch notifications right now.</span></div>`;
+        }
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!popover.contains(e.target) && !notifBtn.contains(e.target)) {
+        popover.classList.remove("show");
+      }
     });
   }
 
-  // Expose toast function for other frontend scripts
-  window.showPulseToast = showToast;
+  // Hydrate authenticated session on page load
+  window.Pulse.loadSession();
 });

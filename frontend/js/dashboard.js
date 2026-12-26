@@ -1,173 +1,215 @@
+/**
+ * Unified Dashboard — Hydrated live from GET /api/dashboard
+ */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Display today's date automatically
   const dateElement = document.getElementById("currentDate");
-
   if (dateElement) {
     dateElement.textContent = new Intl.DateTimeFormat("en-IN", {
       day: "numeric",
       month: "short",
-      year: "numeric"
+      year: "numeric",
     }).format(new Date());
   }
 
-  // Campus activity chart
-  const canvas = document.getElementById("activityChart");
+  let activityChart = null;
+  const periods = [
+    { key: "7d", label: "Last 7 days" },
+    { key: "4w", label: "Last 4 weeks" },
+    { key: "6m", label: "Last 6 months" },
+  ];
+  let periodIdx = 0;
 
-  if (!canvas || !window.Chart) return;
+  function renderChart(activity) {
+    const canvas = document.getElementById("activityChart");
+    if (!canvas || !window.Chart) return;
+    const ctx = canvas.getContext("2d");
 
-  const context = canvas.getContext("2d");
-
-  const blueGradient = context.createLinearGradient(0, 0, 0, 230);
-  blueGradient.addColorStop(0, "rgba(99, 140, 255, 0.28)");
-  blueGradient.addColorStop(1, "rgba(99, 140, 255, 0.00)");
-
-  const purpleGradient = context.createLinearGradient(0, 0, 0, 230);
-  purpleGradient.addColorStop(0, "rgba(167, 139, 250, 0.20)");
-  purpleGradient.addColorStop(1, "rgba(167, 139, 250, 0.00)");
-
-  const activityChart = new Chart(context, {
-    type: "line",
-
-    data: {
-      labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-
-      datasets: [
-        {
-          label: "Events",
-          data: [18, 26, 22, 35, 30, 42, 38],
-          borderColor: "#7197ff",
-          backgroundColor: blueGradient,
-          fill: true,
-          tension: 0.42,
-          borderWidth: 2.5,
-          pointRadius: 3,
-          pointHoverRadius: 6,
-          pointBackgroundColor: "#7197ff"
-        },
-        {
-          label: "Engagement",
-          data: [12, 19, 17, 25, 22, 32, 29],
-          borderColor: "#aa91ff",
-          backgroundColor: purpleGradient,
-          fill: true,
-          tension: 0.42,
-          borderWidth: 2.5,
-          pointRadius: 3,
-          pointHoverRadius: 6,
-          pointBackgroundColor: "#aa91ff"
-        }
-      ]
-    },
-
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-
-      interaction: {
-        intersect: false,
-        mode: "index"
-      },
-
-      plugins: {
-        legend: {
-          display: false
-        },
-
-        tooltip: {
-          backgroundColor: "#202b43",
-          titleColor: "#ffffff",
-          bodyColor: "#cbd5e1",
-          borderColor: "rgba(148,163,184,.2)",
-          borderWidth: 1,
-          padding: 11,
-          displayColors: true
-        }
-      },
-
-      scales: {
-        x: {
-          grid: {
-            display: false
-          },
-          border: {
-            display: false
-          },
-          ticks: {
-            color: "#8390a9",
-            font: {
-              family: "DM Sans",
-              size: 10
-            }
-          }
-        },
-
-        y: {
-          beginAtZero: true,
-          border: {
-            display: false
-          },
-          grid: {
-            color: "rgba(148,163,184,.09)",
-            drawTicks: false
-          },
-          ticks: {
-            color: "#8390a9",
-            padding: 10,
-            font: {
-              family: "DM Sans",
-              size: 10
-            }
-          }
-        }
-      }
-    }
-  });
-
-  // Demo period selector
-  const periodButton = document.getElementById("periodSelect");
-
-  if (periodButton) {
-    const periods = [
-      {
-        label: "Last 7 days",
-        labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        events: [18, 26, 22, 35, 30, 42, 38],
-        engagement: [12, 19, 17, 25, 22, 32, 29]
-      },
-      {
-        label: "Last 4 weeks",
-        labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-        events: [65, 82, 76, 104],
-        engagement: [45, 58, 62, 83]
-      },
-      {
-        label: "Last 6 months",
-        labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-        events: [55, 70, 64, 88, 96, 112],
-        engagement: [40, 49, 58, 63, 75, 91]
-      }
-    ];
-
-    let activePeriod = 0;
-
-    periodButton.addEventListener("click", () => {
-      activePeriod = (activePeriod + 1) % periods.length;
-
-      const selected = periods[activePeriod];
-
-      activityChart.data.labels = selected.labels;
-      activityChart.data.datasets[0].data = selected.events;
-      activityChart.data.datasets[1].data = selected.engagement;
-
+    if (activityChart) {
+      activityChart.data.labels = activity.labels;
+      activityChart.data.datasets[0].data = activity.events;
+      activityChart.data.datasets[1].data = activity.engagement;
       activityChart.update();
+      return;
+    }
 
-      periodButton.innerHTML =
-        `${selected.label} <i data-lucide="chevron-down"></i>`;
+    const blueGradient = ctx.createLinearGradient(0, 0, 0, 230);
+    blueGradient.addColorStop(0, "rgba(99, 140, 255, 0.30)");
+    blueGradient.addColorStop(1, "rgba(99, 140, 255, 0.00)");
 
-      if (window.lucide) {
-        lucide.createIcons();
-      }
+    const purpleGradient = ctx.createLinearGradient(0, 0, 0, 230);
+    purpleGradient.addColorStop(0, "rgba(167, 139, 250, 0.22)");
+    purpleGradient.addColorStop(1, "rgba(167, 139, 250, 0.00)");
+
+    activityChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: activity.labels,
+        datasets: [
+          {
+            label: "Campus Activity",
+            data: activity.events,
+            borderColor: "#7197ff",
+            backgroundColor: blueGradient,
+            fill: true,
+            tension: 0.42,
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            pointHoverRadius: 6,
+            pointBackgroundColor: "#7197ff",
+          },
+          {
+            label: "Engagement Index",
+            data: activity.engagement,
+            borderColor: "#aa91ff",
+            backgroundColor: purpleGradient,
+            fill: true,
+            tension: 0.42,
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            pointHoverRadius: 6,
+            pointBackgroundColor: "#aa91ff",
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { intersect: false, mode: "index" },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#1b2640",
+            titleColor: "#fff",
+            bodyColor: "#cbd5e1",
+            borderColor: "rgba(148,163,184,0.22)",
+            borderWidth: 1,
+            padding: 11,
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: "#8390a9", font: { family: "DM Sans", size: 10 } },
+          },
+          y: {
+            beginAtZero: true,
+            border: { display: false },
+            grid: { color: "rgba(148,163,184,0.09)", drawTicks: false },
+            ticks: { color: "#8390a9", padding: 10, font: { family: "DM Sans", size: 10 } },
+          },
+        },
+      },
     });
   }
+
+  function renderAnnouncements(list) {
+    const container = document.getElementById("dashAnnouncements");
+    if (!container) return;
+    const tones = ["announcement-blue", "announcement-purple", "announcement-green"];
+    const icons = ["megaphone", "calendar-days", "sparkles"];
+    container.innerHTML = list.slice(0, 3).map((item, i) => `
+      <a href="/connect" class="announcement-item">
+        <div class="announcement-icon ${tones[i % tones.length]}"><i data-lucide="${icons[i % icons.length]}"></i></div>
+        <div class="announcement-copy">
+          <div class="announcement-meta">
+            <span class="announcement-category">${window.Pulse.escapeHtml(item.category.toUpperCase())}</span>
+            <span>${window.Pulse.escapeHtml(item.event_date)}</span>
+            ${item.is_pinned ? `<span class="badge badge-orange" style="padding:1px 6px;font-size:8px;">PINNED</span>` : ""}
+          </div>
+          <strong>${window.Pulse.escapeHtml(item.title)}</strong>
+          <p>${window.Pulse.escapeHtml(item.description)}</p>
+        </div>
+      </a>
+    `).join("");
+  }
+
+  function renderEvents(events) {
+    const container = document.getElementById("dashEvents");
+    if (!container) return;
+    const dateClasses = ["", "purple-date", "orange-date"];
+    const typeClasses = ["", "purple-type", "orange-type"];
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+    container.innerHTML = events.slice(0, 3).map((ev, i) => {
+      const d = new Date(ev.event_date + "T00:00:00");
+      const day = Number.isNaN(d.getTime()) ? "--" : String(d.getDate()).padStart(2, "0");
+      const mon = Number.isNaN(d.getTime()) ? "EVT" : months[d.getMonth()];
+      return `
+        <a href="/connect" class="event-row">
+          <div class="event-date ${dateClasses[i % 3]}"><strong>${day}</strong><span>${mon}</span></div>
+          <div class="event-details">
+            <strong>${window.Pulse.escapeHtml(ev.title)}</strong>
+            <span><i data-lucide="map-pin"></i> ${window.Pulse.escapeHtml(ev.venue)} · ${ev.registrations_count}/${ev.capacity} registered</span>
+          </div>
+          <span class="event-type ${typeClasses[i % 3]}">${window.Pulse.escapeHtml(ev.category.toUpperCase())}</span>
+        </a>
+      `;
+    }).join("");
+  }
+
+  function renderUrgent(complaints) {
+    const container = document.getElementById("dashUrgentList");
+    if (!container) return;
+    if (!complaints.length) {
+      container.innerHTML = `<div class="empty-box" style="padding:18px;">All campus grievances are currently resolved!</div>`;
+      return;
+    }
+    container.innerHTML = complaints.slice(0, 3).map((c) => `
+      <a href="/grievance" class="event-row">
+        <div class="event-details" style="flex:1;">
+          <strong>${window.Pulse.escapeHtml(c.tracking_code)} · ${window.Pulse.escapeHtml(c.title)}</strong>
+          <span><i data-lucide="map-pin"></i> ${window.Pulse.escapeHtml(c.location)} · ${window.Pulse.escapeHtml(c.category)}</span>
+        </div>
+        <span class="badge ${window.Pulse.priorityBadgeClass(c.priority)}">${window.Pulse.escapeHtml(c.priority)}</span>
+      </a>
+    `).join("");
+  }
+
+  async function loadDashboard() {
+    try {
+      const period = periods[periodIdx].key;
+      const data = await window.Pulse.api(`/api/dashboard?period=${period}`);
+      const k = data.kpis;
+
+      const setText = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
+
+      setText("kpiRegistrations", `${k.total_event_registrations}<span>+</span>`);
+      setText("kpiEvents", String(k.total_events).padStart(2, "0"));
+      setText("kpiOpen", String(k.open_complaints).padStart(2, "0"));
+      setText("kpiResolution", `${Math.round(k.resolution_rate)}<span>%</span>`);
+      setText("kpiOpenFoot", `${k.critical_high_count} high/critical priority`);
+      setText("kpiFillFoot", `${k.event_fill_rate}% avg seat fill rate`);
+
+      const greetingName = document.getElementById("greetingName");
+      if (greetingName) {
+        greetingName.textContent = data.user ? `${data.user.name.split(" ")[0]}.` : "Student.";
+      }
+
+      renderChart(data.activity);
+      renderAnnouncements(data.announcements);
+      renderEvents(data.upcoming_events);
+      renderUrgent(data.urgent_complaints);
+      window.Pulse.refreshIcons();
+    } catch (err) {
+      window.Pulse.showToast("Failed to load dashboard data: " + err.message, true);
+    }
+  }
+
+  const periodBtn = document.getElementById("periodSelect");
+  if (periodBtn) {
+    periodBtn.addEventListener("click", () => {
+      periodIdx = (periodIdx + 1) % periods.length;
+      periodBtn.innerHTML = `${periods[periodIdx].label} <i data-lucide="chevron-down"></i>`;
+      window.Pulse.refreshIcons();
+      loadDashboard();
+    });
+  }
+
+  window.Pulse.onAuthChange(() => loadDashboard());
+  loadDashboard();
 });
