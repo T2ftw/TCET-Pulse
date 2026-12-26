@@ -42,6 +42,15 @@ TCET-Pulse/
 
 ## Quick Start
 
+### Option A — One-Click Interactive Launcher (Windows)
+Double-click **`start.bat`** inside the project folder. It automatically detects Python, checks Flask, and gives you an interactive menu to:
+1. Launch the full app and auto-open your browser to `http://127.0.0.1:5000`
+2. Jump straight to a specific module (`Connect`, `Navigator`, `Grievance`, `Intelligence`, `AI Assistant`)
+3. Install/update dependencies from `requirements.txt`
+4. Reset SQLite (`instance/campus.db`) back to fresh demo data
+5. Run a quick environment check and view demo credentials
+
+### Option B — Command Line (Any OS)
 ```bash
 # 1. Install dependencies
 pip install -r requirements.txt
