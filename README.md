@@ -1,5 +1,9 @@
 # TCET Pulse — Intelligent Campus Brain
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-tcet--pulse.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://tcet-pulse.vercel.app)
+
+> **Live Website:** [https://tcet-pulse.vercel.app](https://tcet-pulse.vercel.app)
+
 A full-stack campus intelligence platform built with **Python (Flask)**, **SQLite**, **HTML/CSS/JavaScript**, **Chart.js**, and **Lucide Icons**. It unifies campus announcements, event registrations, interactive facility navigation, AI-assisted grievance triage, data-driven intelligence dashboards, and a database-grounded campus assistant into a single cohesive web application.
 
 ## Features & Modules
@@ -115,11 +119,12 @@ http://127.0.0.1:5000
 
 ## Deployment (Vercel)
 
-This repository includes `vercel.json` and `api/index.py` for zero-config deployment to Vercel's Python runtime:
+Live at **[https://tcet-pulse.vercel.app](https://tcet-pulse.vercel.app)** — automatically deployed from `main` using Vercel's native Python Flask runtime ([vercel.json](vercel.json)).
 
+To deploy your own copy:
 1. Visit [vercel.com/new](https://vercel.com/new) and import `T2ftw/TCET-Pulse`.
 2. Add an environment variable `TCET_SECRET_KEY` (any random secret string) so session cookies stay consistent across serverless invocations.
-3. Click **Deploy** — Vercel installs `requirements.txt` and serves the full Flask app automatically.
+3. Click **Deploy** — Vercel detects `app.py`, installs `requirements.txt`, and serves the full Flask app automatically.
 
 > **Note:** On Vercel's read-only serverless filesystem, SQLite automatically runs from `/tmp/campus.db` and re-seeds on cold starts. Connect a managed database (e.g., Neon/Postgres or Turso) if you need long-term persistent writes across deployments.
 
