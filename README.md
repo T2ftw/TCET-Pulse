@@ -13,6 +13,28 @@ A full-stack campus intelligence platform built with **Python (Flask)**, **SQLit
 | **Campus Intelligence** | `/intelligence` | 4 interactive Chart.js visualizations (category doughnut, priority bar, reported-vs-resolved trend, facility utilization), recurring hotspot rankings, department SLA workload, automated Python insights, and CSV export. |
 | **TCET AI Assistant** | `/assistant` | Conversational campus assistant backed by `POST /api/assistant` querying live SQLite tables (`facilities`, `events`, `announcements`, `complaints`, `faqs`) with source badges and deep links. |
 
+## Technology Stack
+
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-%3E%3D3.1.0-000000?logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Embedded-003B57?logo=sqlite&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?logo=javascript&logoColor=black)
+![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?logo=chartdotjs&logoColor=white)
+![Lucide Icons](https://img.shields.io/badge/Lucide-Icons-F56565)
+
+| Layer | Technology | Usage |
+| --- | --- | --- |
+| **Backend** | Python 3, Flask (`>=3.1.0`) | Application factory (`create_app()`), REST API Blueprints (`/api/*`), static page routing, and modular domain services. |
+| **Security & Auth** | Werkzeug (`>=3.1.0`), Flask Sessions | Salted password hashing (`generate_password_hash` / `check_password_hash`), `HttpOnly` + `SameSite=Lax` cookies, and `@login_required` / `@admin_required` RBAC decorators. |
+| **Database** | SQLite (`instance/campus.db`) | Relational schema with foreign keys, `UNIQUE` constraints, parameterized queries, and auto-seeded TCET demo data. |
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript (ES6+) | Multi-page responsive UI, modular stylesheets, browser Fetch API client (`api.js`), debounced previews, and XSS-safe rendering. |
+| **Maps & Visualization** | Inline SVG, Chart.js | Interactive campus wing map with coordinate-driven pins & route overlays, plus dynamic line, bar, and doughnut charts. |
+| **UI Assets** | Lucide Icons, Google Fonts | Lightweight iconography (`unpkg` CDN) with `DM Sans` and `Plus Jakarta Sans` typography. |
+| **Intelligence & Analytics** | Python (`re`, `collections`, `csv`, `io`) | Rule-based NLP grievance classifier with safety overrides & SLA estimation, hotspot insights, CSV report export, and DB-grounded campus assistant. |
+| **Launcher / Tooling** | Windows Batch (`start.bat`) | Interactive one-click launcher for dependency checks, app startup, direct module access, and DB resets. |
+
 ## Project Structure
 
 ```text
