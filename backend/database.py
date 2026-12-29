@@ -9,13 +9,14 @@ from werkzeug.security import generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 INSTANCE_DIR = BASE_DIR / "instance"
-DB_PATH = Path(os.environ.get("TCET_PULSE_DB", INSTANCE_DIR / "campus.db"))
+DEFAULT_DB_PATH = Path("/tmp/campus.db") if os.environ.get("VERCEL") else INSTANCE_DIR / "campus.db"
+DB_PATH = Path(os.environ.get("TCET_PULSE_DB", DEFAULT_DB_PATH))
 
 
 @contextmanager
 def get_connection() -> Iterator[sqlite3.Connection]:
     """Open a SQLite connection, commit/rollback atomically, and always close."""
-    INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")

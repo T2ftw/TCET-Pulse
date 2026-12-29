@@ -113,6 +113,16 @@ http://127.0.0.1:5000
 | `GET` | `/api/analytics/export` | Download complaints CSV report |
 | `POST` | `/api/assistant` | Ask the live database-grounded campus assistant |
 
+## Deployment (Vercel)
+
+This repository includes `vercel.json` and `api/index.py` for zero-config deployment to Vercel's Python runtime:
+
+1. Visit [vercel.com/new](https://vercel.com/new) and import `T2ftw/TCET-Pulse`.
+2. Add an environment variable `TCET_SECRET_KEY` (any random secret string) so session cookies stay consistent across serverless invocations.
+3. Click **Deploy** — Vercel installs `requirements.txt` and serves the full Flask app automatically.
+
+> **Note:** On Vercel's read-only serverless filesystem, SQLite automatically runs from `/tmp/campus.db` and re-seeds on cold starts. Connect a managed database (e.g., Neon/Postgres or Turso) if you need long-term persistent writes across deployments.
+
 ## Documentation
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the database ER schema, NLP classification pipeline, request flow diagrams, and key concepts explained.
