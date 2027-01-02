@@ -216,7 +216,7 @@ def answer_assistant_query(message: str) -> dict[str, Any]:
 
     # 7. Unified multi-table semantic/keyword search across Facilities, FAQs, Events, Announcements
     best_fac = max(
-        ((_score_text(q_tokens, f"{f['name']} {f['department']} {f['room_number']} {f['type']} {f['building']} {f['description']}"), f) for f in facilities),
+        ((_score_text(q_tokens, f"{f['name']} {f['department']} room {f['room_number']} {f['type']} {f['building']} {f['description']}"), f) for f in facilities),
         key=lambda x: x[0],
         default=(0, None),
     )
@@ -236,8 +236,9 @@ def answer_assistant_query(message: str) -> dict[str, Any]:
         default=(0, None),
     )
 
+    fac_bonus = 2 if any(k in lower for k in ["room", "floor", "block", "wing", "where", "locate", "find"]) else 0
     candidates = [
-        ("fac", best_fac[0], best_fac[1]),
+        ("fac", best_fac[0] + (fac_bonus if best_fac[0] > 0 else 0), best_fac[1]),
         ("faq", best_faq[0], best_faq[1]),
         ("ev", best_ev[0], best_ev[1]),
         ("ann", best_ann[0], best_ann[1]),
