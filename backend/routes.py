@@ -19,7 +19,6 @@ from campus_connect.service import (
 from intelligence.analytics import export_complaints_csv, generate_analytics
 from intelligence.assistant import answer_assistant_query
 from intelligence.classifier import classify_complaint
-from navigator.saferoute import find_all_evacuation_routes, find_safest_evacuation_route, get_saferoute_status
 from navigator.service import build_directions, list_facilities
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -382,94 +381,6 @@ def api_delete_facility(facility_id: int):
     if cur.rowcount == 0:
         return jsonify({"error": "Facility not found."}), 404
     return jsonify({"message": "Facility deleted."})
-
-
-# ---------------------------------------------------------------------------
-# SafeRoute — Intelligent Emergency Evacuation System
-# ---------------------------------------------------------------------------
-
-@api_bp.get("/saferoute/status")
-def api_saferoute_status():
-    return jsonify(get_saferoute_status())
-
-
-@api_bp.get("/saferoute/evacuate")
-def api_saferoute_evacuate():
-    from_code = _clean(request.args.get("from"))
-    if not from_code:
-        return jsonify({"error": "Starting facility 'from' code is required."}), 400
-    try:
-        route = find_safest_evacuation_route(from_code)
-    except LookupError as exc:
-        return jsonify({"error": str(exc)}), 404
-    return jsonify({"evacuation": route})
-
-
-@api_bp.get("/saferoute/evacuate-all")
-def api_saferoute_evacuate_all():
-    return jsonify({"routes": find_all_evacuation_routes()})
-
-
-@api_bp.post("/saferoute/hazards")
-@admin_required
-def api_create_hazard():
-    user = get_current_user()
-    data = request.get_json(silent=True) or {}
-    zone_or_code = _clean(data.get("zone_or_code"))
-    title = _clean(data.get("title"))
-    hazard_type = _clean(data.get("hazard_type")) or "Fire / Smoke"
-    severity = _clean(data.get("severity")) or "Critical"
-    if severity not in {"Warning", "Critical"}:
-        severity = "Critical"
-
-    if not zone_or_code or not title:
-        return jsonify({"error": "Location/code and hazard title are required."}), 400
-
-    with get_connection() as conn:
-        fac = conn.execute("SELECT * FROM facilities WHERE code = ?", (zone_or_code,)).fetchone()
-        if fac:
-            map_x = float(fac["map_x"])
-            map_y = float(fac["map_y"])
-            loc_label = f"{fac['name']} ({fac['room_number']})"
-        else:
-            map_x = float(data.get("map_x") if data.get("map_x") not in (None, "") else 362.0)
-            map_y = float(data.get("map_y") if data.get("map_y") not in (None, "") else 245.0)
-            loc_label = zone_or_code
-
-        radius = max(35.0, min(140.0, float(data.get("radius") or 68.0)))
-        cur = conn.execute(
-            """
-            INSERT INTO hazards (zone_or_code, title, severity, hazard_type, map_x, map_y, radius, is_active, reported_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
-            """,
-            (loc_label, title, severity, hazard_type, map_x, map_y, radius, user["name"]),
-        )
-        created = dict(conn.execute("SELECT * FROM hazards WHERE id = ?", (cur.lastrowid,)).fetchone())
-
-    return jsonify({"hazard": created, "message": f"SafeRoute alert triggered: {created['title']}"}), 201
-
-
-@api_bp.patch("/saferoute/hazards/<int:hazard_id>")
-@admin_required
-def api_toggle_hazard(hazard_id: int):
-    data = request.get_json(silent=True) or {}
-    is_active = 1 if bool(data.get("is_active", False)) else 0
-    with get_connection() as conn:
-        cur = conn.execute("UPDATE hazards SET is_active = ? WHERE id = ?", (is_active, hazard_id))
-        if cur.rowcount == 0:
-            return jsonify({"error": "Hazard not found."}), 404
-        updated = dict(conn.execute("SELECT * FROM hazards WHERE id = ?", (hazard_id,)).fetchone())
-    return jsonify({"hazard": updated, "message": "Hazard status updated."})
-
-
-@api_bp.delete("/saferoute/hazards/<int:hazard_id>")
-@admin_required
-def api_delete_hazard(hazard_id: int):
-    with get_connection() as conn:
-        cur = conn.execute("DELETE FROM hazards WHERE id = ?", (hazard_id,))
-    if cur.rowcount == 0:
-        return jsonify({"error": "Hazard not found."}), 404
-    return jsonify({"message": "Hazard cleared."})
 
 
 # ---------------------------------------------------------------------------

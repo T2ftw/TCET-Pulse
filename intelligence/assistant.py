@@ -5,7 +5,6 @@ from typing import Any
 
 from backend.database import get_connection
 from intelligence.analytics import generate_analytics
-from navigator.saferoute import EMERGENCY_EXITS, get_saferoute_status
 
 STOPWORDS = {
     "a", "an", "and", "are", "about", "any", "at", "be", "can", "do", "for",
@@ -39,7 +38,7 @@ def _score_text(query_tokens: set[str], target_text: str) -> int:
 
 
 def answer_assistant_query(message: str) -> dict[str, Any]:
-    """Answer natural-language campus questions using live SQLite + SafeRoute + Analytics."""
+    """Answer natural-language campus questions using live SQLite + Analytics."""
     lower = message.lower().strip()
     tokens = _tokenize(message)
     q_tokens = _meaningful_tokens(message)
@@ -70,36 +69,10 @@ def answer_assistant_query(message: str) -> dict[str, Any]:
                 "source": "Smart Grievance Tracker",
                 "confidence": 99,
                 "action": {"label": "Track in Smart Grievance", "href": "/grievance"},
-                "suggestions": ["How many complaints are pending?", "Open SafeRoute evacuation map"],
+                "suggestions": ["How many complaints are pending?", "Where is the Computer Engineering department?"],
             }
 
-    # 1. SafeRoute / Emergency Evacuation & Hazards
-    if any(k in lower for k in ["evacuat", "saferoute", "safe route", "emergency exit", "hazard", "fire", "smoke", "escape"]):
-        sr = get_saferoute_status()
-        hazards = sr["hazards"]
-        exit_lines = [f"• {ex['name']} ({ex['zone']}) — capacity {ex['capacity']}" for ex in EMERGENCY_EXITS]
-        if hazards:
-            haz_lines = [f"• {h['title']} at {h['zone_or_code']} ({h['hazard_type']})" for h in hazards]
-            reply = (
-                f"ACTIVE SAFEROUTE ALERT ({len(hazards)} hazard(s) reported):\n"
-                + "\n".join(haz_lines)
-                + "\n\nNearest Safe Assembly Exits (Dijkstra routing avoids hazard zones):\n"
-                + "\n".join(exit_lines)
-            )
-        else:
-            reply = (
-                "All campus corridors are currently clear (0 active hazards).\n"
-                "SafeRoute Emergency Assembly Exits:\n" + "\n".join(exit_lines)
-            )
-        return {
-            "reply": reply,
-            "source": "SafeRoute Emergency Engine",
-            "confidence": 97,
-            "action": {"label": "Open SafeRoute Map", "href": "/navigator?evacuate=1"},
-            "suggestions": ["Where is the Computer Engineering department?", "Latest campus announcements"],
-        }
-
-    # 2. Procedural FAQ check before grievance stats ("how do i report...")
+    # 1. Procedural FAQ check before grievance stats ("how do i report...")
     if any(k in lower for k in ["how do i", "how to", "can i test", "demo account", "admin"]):
         scored_faqs = sorted(
             ((_score_text(q_tokens, f"{f['question']} {f['keywords']} {f['category']}"), f) for f in faqs),
@@ -178,7 +151,7 @@ def answer_assistant_query(message: str) -> dict[str, Any]:
             "source": "Campus Navigator DB",
             "confidence": 95,
             "action": {"label": "Open Campus Navigator", "href": "/navigator"},
-            "suggestions": ["Where is the Computer Engineering department?", "How do I evacuate in an emergency?"],
+            "suggestions": ["Where is the Computer Engineering department?", "What events are happening soon?"],
         }
 
     # 5. Events query (filters by topic/category if specified, e.g. "technical events" or "hackathon")
@@ -258,7 +231,7 @@ def answer_assistant_query(message: str) -> dict[str, Any]:
                 "source": "Campus Navigator DB",
                 "confidence": min(97, 72 + top_score * 4),
                 "action": {"label": "Show on Interactive Map", "href": f"/navigator?focus={top_item['code']}"},
-                "suggestions": ["Which laboratories are available?", "How do I evacuate in an emergency?"],
+                "suggestions": ["Which laboratories are available?", "What events are happening soon?"],
             }
         if top_kind == "faq":
             return {
@@ -293,7 +266,7 @@ def answer_assistant_query(message: str) -> dict[str, Any]:
     return {
         "reply": (
             "I couldn't find an exact match for that yet, but I can answer live questions about "
-            "campus departments & labs, SafeRoute emergency exits/hazards, upcoming events, announcements, "
+            "campus departments & labs, upcoming events, announcements, "
             "specific complaint tracking codes (like TCET-101), and grievance statistics."
         ),
         "source": "TCET Pulse Assistant",
@@ -302,7 +275,7 @@ def answer_assistant_query(message: str) -> dict[str, Any]:
         "suggestions": [
             "Where is the Computer Engineering department?",
             "Which laboratories are available?",
-            "How do I evacuate in an emergency?",
+            "What events are happening soon?",
             "How many complaints are pending?",
         ],
     }

@@ -117,26 +117,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Hydrate authenticated session on page load
   window.Pulse.loadSession();
-
-  // Cross-page SafeRoute Emergency Alert Banner
-  window.Pulse.api("/api/saferoute/status")
-    .then((data) => {
-      if (!data.evacuation_active || !data.hazards?.length) return;
-      const container = document.querySelector(".page-container");
-      if (!container || document.getElementById("globalSafeRouteBanner")) return;
-      const top = data.hazards[0];
-      const banner = document.createElement("div");
-      banner.id = "globalSafeRouteBanner";
-      banner.style.cssText =
-        "margin-bottom:16px;padding:12px 16px;border-radius:12px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;";
-      banner.innerHTML = `
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="badge badge-red">SAFEROUTE ALERT</span>
-          <strong style="font-size:13px;color:#fecaca;">${window.Pulse.escapeHtml(top.title)} (${window.Pulse.escapeHtml(top.zone_or_code)})</strong>
-        </div>
-        <a href="/navigator?evacuate=1" class="btn btn-danger btn-sm">Open SafeRoute Evacuation Map →</a>
-      `;
-      container.prepend(banner);
-    })
-    .catch(() => {});
 });

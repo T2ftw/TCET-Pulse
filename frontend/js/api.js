@@ -161,7 +161,7 @@ window.Pulse = (() => {
         <p id="authModalDesc" style="color:var(--muted);font-size:12px;">Access event registrations, personal complaint tracking, and admin controls.</p>
 
         <div id="authSignedInView" style="display:none;margin-top:18px;">
-          <div style="padding:14px;border-radius:11px;background:#0d1527;border:1px solid var(--border);margin-bottom:16px;">
+          <div style="padding:14px;border-radius:6px;background:var(--surface-2);border:1.5px solid var(--border);margin-bottom:16px;color:var(--text);">
             <strong id="authCurrentName" style="display:block;font-size:15px;"></strong>
             <span id="authCurrentEmail" style="display:block;font-size:12px;color:var(--muted);margin-top:3px;"></span>
             <span id="authCurrentMeta" class="badge badge-blue" style="margin-top:10px;"></span>
