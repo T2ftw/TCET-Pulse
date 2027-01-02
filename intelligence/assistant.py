@@ -16,7 +16,8 @@ STOPWORDS = {
 
 
 def _tokenize(text: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9]+", text.lower()))
+    normalized = text.lower().replace("wi-fi", "wifi")
+    return set(re.findall(r"[a-z0-9]+", normalized))
 
 
 def _meaningful_tokens(text: str) -> set[str]:
