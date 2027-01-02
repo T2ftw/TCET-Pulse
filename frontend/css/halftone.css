@@ -419,3 +419,93 @@ html[data-theme="light"] .campus-map-svg #grid path {
 html[data-theme="light"] .campus-map-svg path[stroke-dasharray="4 4"] {
   stroke: rgba(17, 17, 21, 0.25) !important;
 }
+
+/* Comprehensive Dark/Light Consistency Fixes Across All Modules */
+.select option,
+select option {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+
+.auth-tabs {
+  background: var(--surface-2) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 6px !important;
+  padding: 4px !important;
+}
+
+.auth-tab {
+  color: var(--muted) !important;
+}
+
+.notif-popover {
+  background: var(--surface) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 6px !important;
+  color: var(--text) !important;
+  box-shadow: 5px 5px 0 #f43f7f !important;
+}
+
+.notif-item:hover {
+  background: var(--surface-2) !important;
+}
+
+.demo-creds,
+.empty-box,
+.route-step {
+  background: var(--surface-2) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 6px !important;
+  color: var(--text) !important;
+}
+
+.modal-close-btn {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 5px !important;
+}
+
+.data-table th,
+.data-table td {
+  border-bottom-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+.data-table th {
+  color: var(--muted) !important;
+}
+
+.connect-stat,
+.announcement-card,
+.event-card,
+.search-box,
+.filter,
+.modal-content {
+  background: var(--surface) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 6px !important;
+  color: var(--text) !important;
+}
+
+.btn-danger {
+  background: #f43f7f !important;
+  color: #ffffff !important;
+  border: 1.5px solid #111115 !important;
+  box-shadow: 3px 3px 0 var(--accent) !important;
+}
+
+html[data-theme="light"] .toast {
+  background: #111115 !important;
+  color: #f2f2ef !important;
+  border: 1.5px solid #f3e82b !important;
+}
+
+html[data-theme="light"] .stat-value,
+html[data-theme="light"] .panel-header h2,
+html[data-theme="light"] .section-heading h2,
+html[data-theme="light"] .module-card h3,
+html[data-theme="light"] .announcement-copy strong,
+html[data-theme="light"] .notif-item strong {
+  color: var(--text) !important;
+}
