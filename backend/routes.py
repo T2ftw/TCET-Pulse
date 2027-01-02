@@ -17,6 +17,7 @@ from campus_connect.service import (
     toggle_event_registration,
 )
 from intelligence.analytics import export_complaints_csv, generate_analytics
+from intelligence.assistant import answer_assistant_query
 from intelligence.classifier import classify_complaint
 from navigator.saferoute import find_all_evacuation_routes, find_safest_evacuation_route, get_saferoute_status
 from navigator.service import build_directions, list_facilities
@@ -646,197 +647,13 @@ def api_export_analytics():
 # TCET AI Assistant (Database-backed Intelligent FAQ + Live Query Engine)
 # ---------------------------------------------------------------------------
 
-def _tokenize(text: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9]+", text.lower()))
-
-
 @api_bp.post("/assistant")
 def api_assistant():
     data = request.get_json(silent=True) or {}
     message = _clean(data.get("message"))
     if not message:
         return jsonify({"error": "Please ask a question."}), 400
-
-    lower = message.lower()
-    tokens = _tokenize(message)
-
-    with get_connection() as conn:
-        facilities = [dict(r) for r in conn.execute("SELECT * FROM facilities").fetchall()]
-        events = [dict(r) for r in conn.execute("SELECT * FROM events ORDER BY event_date ASC").fetchall()]
-        announcements = [dict(r) for r in conn.execute("SELECT * FROM announcements ORDER BY is_pinned DESC, event_date DESC").fetchall()]
-        faqs = [dict(r) for r in conn.execute("SELECT * FROM faqs").fetchall()]
-
-    # 1. Live grievance / analytics queries
-    if any(k in lower for k in ["complaint", "grievance", "pending", "resolved", "resolution rate", "critical", "urgent issue", "status"]):
-        if any(k in lower for k in ["how do i report", "how to report", "submit a", "broken projector"]):
-            pass  # Let FAQ answer procedural questions
-        else:
-            stats = generate_analytics()["kpis"]
-            top_hotspots = generate_analytics()["hotspots"]
-            hotspot_line = (
-                f"Top hotspot: {top_hotspots[0]['location']} ({top_hotspots[0]['open']} open)."
-                if top_hotspots else ""
-            )
-            return jsonify({
-                "reply": (
-                    f"Right now TCET Pulse tracks {stats['total_complaints']} total grievances: "
-                    f"{stats['pending_complaints']} Pending, {stats['in_progress_complaints']} In Progress, "
-                    f"and {stats['resolved_complaints']} Resolved ({stats['resolution_rate']}% resolution rate). "
-                    f"There are {stats['critical_high_count']} Critical/High-priority issues flagged. {hotspot_line}"
-                ),
-                "source": "Live Analytics Engine",
-                "confidence": 96,
-                "action": {"label": "Open Intelligence Dashboard", "href": "/intelligence"},
-                "suggestions": [
-                    "Where is the AI & GPU Innovation Lab?",
-                    "What events are happening soon?",
-                    "How do I report a broken projector?",
-                ],
-            })
-
-    # 2. Available labs query (check before generic "upcoming" events so "upcoming labs" returns labs)
-    if any(k in lower for k in ["which lab", "available lab", "list lab", "laboratories", "all lab", "labs"]):
-        labs = [f for f in facilities if f["type"] in ("Lab", "Laboratory")]
-        dept_matches = [
-            lab for lab in labs
-            if any(t in f"{lab['name']} {lab['department']}".lower() for t in tokens if len(t) > 2 and t not in {"lab", "labs", "what", "are", "for", "the", "upcoming", "available", "department"})
-        ]
-        shown = dept_matches or labs
-        lines = [
-            f"• {lab['name']} ({lab['department']}) — {lab['building']}, {lab['floor']}, Room {lab['room_number']} (Status: {lab['status']}, {lab['timings']})"
-            for lab in shown
-        ]
-        return jsonify({
-            "reply": "Here are the matching laboratories from the Campus Navigator database:\n" + "\n".join(lines),
-            "source": "Campus Navigator DB",
-            "confidence": 95,
-            "action": {"label": "Open Campus Navigator", "href": "/navigator"},
-            "suggestions": [
-                "Where is the Computer Engineering department?",
-                "What events are happening soon?",
-                "How do I report a broken projector?",
-            ],
-        })
-
-    # 3. Live events queries
-    if any(k in lower for k in ["event", "hackathon", "workshop", "fest", "cultural", "sports", "happening", "this week", "upcoming"]):
-        if events:
-            preview = events[:4]
-            lines = [f"• {e['title']} ({e['category']}) — {e['event_date']} at {e['event_time']} · {e['venue']}" for e in preview]
-            return jsonify({
-                "reply": "Here are the upcoming campus events from the live database:\n" + "\n".join(lines),
-                "source": "Campus Connect DB",
-                "confidence": 95,
-                "action": {"label": "Browse & Register Events", "href": "/connect"},
-                "suggestions": [
-                    "Latest campus announcements",
-                    "Where is Seminar Hall A?",
-                    "Show grievance statistics",
-                ],
-            })
-
-    # 4. Live announcements queries
-    if any(k in lower for k in ["announcement", "notice", "update", "news", "exam schedule", "timetable"]):
-        top_news = announcements[:3]
-        lines = [f"• [{a['category']}] {a['title']} — {a['description']}" for a in top_news]
-        return jsonify({
-            "reply": "Latest official campus announcements:\n" + "\n".join(lines),
-            "source": "Campus Announcements DB",
-            "confidence": 94,
-            "action": {"label": "View All Announcements", "href": "/connect"},
-            "suggestions": [
-                "What events are happening soon?",
-                "What are the Central Library timings?",
-                "Where is the Examination Cell?",
-            ],
-        })
-
-    # 5. Match specific campus location / department
-    location_intent = any(k in lower for k in ["where", "find", "locate", "location", "room", "floor", "direction", "timing", "department", "hall", "canteen", "library", "lab", "office"])
-    best_fac = None
-    best_fac_score = 0
-    for fac in facilities:
-        fac_tokens = _tokenize(f"{fac['name']} {fac['department']} {fac['room_number']} {fac['type']} {fac['building']}")
-        overlap = len(tokens & fac_tokens)
-        if "computer" in tokens and "computer" in fac["name"].lower():
-            overlap += 3
-        if "ai" in tokens and "ai" in fac["name"].lower():
-            overlap += 3
-        if "library" in tokens and "library" in fac["name"].lower():
-            overlap += 4
-        if "canteen" in tokens and "canteen" in fac["name"].lower():
-            overlap += 4
-        if "auditorium" in tokens and "auditorium" in fac["name"].lower():
-            overlap += 4
-        if "exam" in tokens and "exam" in fac["name"].lower():
-            overlap += 4
-        if "cyber" in tokens and "cyber" in fac["name"].lower():
-            overlap += 4
-        if "innovation" in tokens and "innovation" in fac["name"].lower():
-            overlap += 3
-        if overlap > best_fac_score:
-            best_fac_score = overlap
-            best_fac = fac
-
-    if best_fac and (best_fac_score >= 3 or (location_intent and best_fac_score >= 2)):
-        return jsonify({
-            "reply": (
-                f"{best_fac['name']} ({best_fac['type']}) is located in {best_fac['building']}, "
-                f"{best_fac['floor']}, Room {best_fac['room_number']} ({best_fac['zone']}).\n"
-                f"• Status: {best_fac['status']} · Timings: {best_fac['timings']}\n"
-                f"• Capacity: ~{best_fac['capacity']} · Usage load: {best_fac['usage_score']}%\n"
-                f"• About: {best_fac['description']}"
-            ),
-            "source": "Campus Navigator DB",
-            "confidence": min(97, 72 + best_fac_score * 5),
-            "action": {"label": "Show on Interactive Map", "href": f"/navigator?focus={best_fac['code']}"},
-            "suggestions": [
-                "Which laboratories are available?",
-                "What events are happening soon?",
-                "Show current grievance summary",
-            ],
-        })
-
-    # 6. Match FAQ knowledge base
-    best_faq = None
-    best_faq_score = 0
-    for faq in faqs:
-        kw_tokens = _tokenize(f"{faq['question']} {faq['keywords']} {faq['category']}")
-        overlap = len(tokens & kw_tokens)
-        if overlap > best_faq_score:
-            best_faq_score = overlap
-            best_faq = faq
-
-    if best_faq and best_faq_score >= 2:
-        return jsonify({
-            "reply": best_faq["answer"],
-            "source": f"Campus FAQ ({best_faq['category']})",
-            "confidence": min(95, 65 + best_faq_score * 6),
-            "action": {"label": "Go to Related Module", "href": best_faq["related_page"]},
-            "suggestions": [
-                "Where is the Computer Engineering department?",
-                "What events are happening soon?",
-                "Show current grievance summary",
-            ],
-        })
-
-    # 7. Friendly fallback with live guidance
-    return jsonify({
-        "reply": (
-            "I couldn't find an exact match for that yet, but I can answer live questions about "
-            "campus departments & labs, upcoming events, announcements, grievance statistics, "
-            "and how to submit or resolve complaints. Try one of the quick prompts below!"
-        ),
-        "source": "TCET Pulse Assistant",
-        "confidence": 45,
-        "action": {"label": "Explore Campus Dashboard", "href": "/"},
-        "suggestions": [
-            "Where is the Computer Engineering department?",
-            "Which laboratories are available?",
-            "What events are happening soon?",
-            "How many complaints are pending?",
-        ],
-    })
+    return jsonify(answer_assistant_query(message))
 
 
 # ---------------------------------------------------------------------------
