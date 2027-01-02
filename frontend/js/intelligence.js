@@ -42,9 +42,9 @@ document.addEventListener("DOMContentLoaded", () => {
         labels: charts.categories.labels,
         datasets: [{
           data: charts.categories.values,
-          backgroundColor: ["#638cff", "#9a7bff", "#42d6a4", "#ffb86b", "#ff6b81", "#5ce1e6", "#7a95f8", "#a892ff"],
-          borderColor: "#111a2d",
-          borderWidth: 3,
+          backgroundColor: ["#f3e82b", "#f43f7f", "#f2f2ef", "#42d6a4", "#ff85b3", "#a0a0ad", "#d4c81e", "#c92b63"],
+          borderColor: "#0b0b0e",
+          borderWidth: 2.5,
         }],
       },
       options: baseOptions({
@@ -64,8 +64,8 @@ document.addEventListener("DOMContentLoaded", () => {
         datasets: [{
           label: "Complaints",
           data: charts.priorities.values,
-          backgroundColor: ["#ff6b81", "#ffb86b", "#638cff", "#42d6a4"],
-          borderRadius: 8,
+          backgroundColor: ["#f43f7f", "#f3e82b", "#f2f2ef", "#42d6a4"],
+          borderRadius: 4,
           barThickness: 36,
         }],
       },
@@ -87,19 +87,19 @@ document.addEventListener("DOMContentLoaded", () => {
           {
             label: "Reported",
             data: charts.trend.reported,
-            borderColor: "#638cff",
-            backgroundColor: "rgba(99, 140, 255, 0.16)",
+            borderColor: "#f43f7f",
+            backgroundColor: "rgba(244, 63, 127, 0.16)",
             fill: true,
-            tension: 0.38,
+            tension: 0.35,
             borderWidth: 2.5,
           },
           {
             label: "Resolved",
             data: charts.trend.resolved,
-            borderColor: "#42d6a4",
-            backgroundColor: "rgba(66, 214, 164, 0.14)",
+            borderColor: "#f3e82b",
+            backgroundColor: "rgba(243, 232, 43, 0.14)",
             fill: true,
-            tension: 0.38,
+            tension: 0.35,
             borderWidth: 2.5,
           },
         ],
@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded", () => {
         datasets: [{
           label: "Utilization %",
           data: charts.facility_usage.scores,
-          backgroundColor: "rgba(154, 123, 255, 0.78)",
-          borderRadius: 7,
+          backgroundColor: "rgba(243, 232, 43, 0.85)",
+          borderRadius: 4,
           barThickness: 20,
         }],
       },
@@ -215,5 +215,202 @@ document.addEventListener("DOMContentLoaded", () => {
     window.Pulse.showToast("Analytics refreshed from SQLite.");
   });
 
+  // -------------------------------------------------------------------------
+  // Admin Data Studio (Bulk CSV/JSON Import + Facilities & FAQ Manager)
+  // -------------------------------------------------------------------------
+  const studioLocked = document.getElementById("studioLockedNotice");
+  const studioUnlocked = document.getElementById("studioUnlockedBody");
+  const studioBadge = document.getElementById("studioRoleBadge");
+
+  document.getElementById("jumpDataStudioBtn")?.addEventListener("click", () => {
+    document.getElementById("adminDataStudio")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.getElementById("studioSignInBtn")?.addEventListener("click", () => {
+    document.getElementById("topAuthBtn")?.click();
+  });
+
+  document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-studio-tab]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.studioTab;
+      document.getElementById("studioTabImport").style.display = tab === "import" ? "block" : "none";
+      document.getElementById("studioTabFacilities").style.display = tab === "facilities" ? "block" : "none";
+      document.getElementById("studioTabFaqs").style.display = tab === "faqs" ? "block" : "none";
+    });
+  });
+
+  const importEntity = document.getElementById("importEntity");
+  const downloadTemplateBtn = document.getElementById("downloadTemplateBtn");
+  importEntity?.addEventListener("change", () => {
+    downloadTemplateBtn.href = `/api/admin/import/template/${encodeURIComponent(importEntity.value)}`;
+  });
+
+  async function loadStudioFacilities() {
+    const body = document.getElementById("studioFacilitiesBody");
+    if (!body) return;
+    const res = await window.Pulse.api("/api/facilities");
+    body.innerHTML = res.facilities.map((f) => `
+      <tr>
+        <td><strong>${esc(f.code)}</strong></td>
+        <td>${esc(f.name)}</td>
+        <td>${esc(f.building)}, ${esc(f.floor)} (${esc(f.room_number)})</td>
+        <td><span class="badge ${f.status === "Open" ? "badge-green" : "badge-orange"}">${esc(f.status)}</span></td>
+        <td><button class="btn btn-danger btn-sm" data-del-fac="${f.id}" type="button">Delete</button></td>
+      </tr>
+    `).join("");
+
+    body.querySelectorAll("[data-del-fac]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await window.Pulse.api(`/api/facilities/${btn.dataset.delFac}`, { method: "DELETE" });
+          window.Pulse.showToast("Facility deleted.");
+          loadStudioFacilities();
+          loadAnalytics();
+        } catch (err) {
+          window.Pulse.showToast(err.message, true);
+        }
+      });
+    });
+  }
+
+  async function loadStudioFaqs() {
+    const body = document.getElementById("studioFaqsBody");
+    if (!body) return;
+    const res = await window.Pulse.api("/api/faqs");
+    body.innerHTML = res.faqs.map((q) => `
+      <tr>
+        <td><strong>${esc(q.question)}</strong></td>
+        <td><span class="badge badge-blue">${esc(q.category)}</span></td>
+        <td style="font-size:11.5px;color:var(--muted);">${esc(q.keywords)}</td>
+        <td><button class="btn btn-danger btn-sm" data-del-faq="${q.id}" type="button">Delete</button></td>
+      </tr>
+    `).join("");
+
+    body.querySelectorAll("[data-del-faq]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await window.Pulse.api(`/api/faqs/${btn.dataset.delFaq}`, { method: "DELETE" });
+          window.Pulse.showToast("FAQ deleted.");
+          loadStudioFaqs();
+        } catch (err) {
+          window.Pulse.showToast(err.message, true);
+        }
+      });
+    });
+  }
+
+  document.getElementById("bulkImportForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const entity = importEntity.value;
+    const mode = document.getElementById("importMode").value;
+    const fileInput = document.getElementById("importFile");
+    const pasteText = document.getElementById("importPaste").value.trim();
+    const resultEl = document.getElementById("importResultText");
+
+    try {
+      let data;
+      if (fileInput.files && fileInput.files[0]) {
+        const fd = new FormData();
+        fd.append("entity", entity);
+        fd.append("mode", mode);
+        fd.append("file", fileInput.files[0]);
+        const res = await fetch("/api/admin/import", {
+          method: "POST",
+          credentials: "same-origin",
+          body: fd,
+        });
+        data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Import failed");
+      } else if (pasteText) {
+        data = await window.Pulse.api("/api/admin/import", {
+          method: "POST",
+          body: { entity, mode, data: pasteText },
+        });
+      } else {
+        window.Pulse.showToast("Select a CSV/JSON file or paste data first.", true);
+        return;
+      }
+
+      const s = data.summary;
+      resultEl.textContent = `Done: ${s.inserted} inserted, ${s.updated} updated, ${s.skipped} skipped.`;
+      if (s.errors?.length) {
+        resultEl.textContent += ` First error: ${s.errors[0]}`;
+      }
+      window.Pulse.showToast(data.message);
+      fileInput.value = "";
+      document.getElementById("importPaste").value = "";
+      loadAnalytics();
+      loadStudioFacilities();
+      loadStudioFaqs();
+    } catch (err) {
+      resultEl.textContent = err.message;
+      window.Pulse.showToast(err.message, true);
+    }
+  });
+
+  document.getElementById("addFacilityForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const payload = {
+        code: document.getElementById("facCode").value,
+        name: document.getElementById("facName").value,
+        type: document.getElementById("facType").value,
+        department: document.getElementById("facDept").value,
+        building: document.getElementById("facBuilding").value,
+        floor: document.getElementById("facFloor").value,
+        room_number: document.getElementById("facRoom").value,
+        zone: document.getElementById("facZone").value,
+        map_x: document.getElementById("facX").value,
+        map_y: document.getElementById("facY").value,
+        timings: document.getElementById("facTimings").value,
+        status: document.getElementById("facStatus").value,
+      };
+      const res = await window.Pulse.api("/api/facilities", { method: "POST", body: payload });
+      window.Pulse.showToast(res.message);
+      e.target.reset();
+      loadStudioFacilities();
+      loadAnalytics();
+    } catch (err) {
+      window.Pulse.showToast(err.message, true);
+    }
+  });
+
+  document.getElementById("addFaqForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const payload = {
+        question: document.getElementById("faqQuestion").value,
+        answer: document.getElementById("faqAnswer").value,
+        keywords: document.getElementById("faqKeywords").value,
+        category: document.getElementById("faqCategory").value,
+      };
+      const res = await window.Pulse.api("/api/faqs", { method: "POST", body: payload });
+      window.Pulse.showToast(res.message);
+      e.target.reset();
+      loadStudioFaqs();
+    } catch (err) {
+      window.Pulse.showToast(err.message, true);
+    }
+  });
+
+  function syncStudioAuth() {
+    const isAdmin = window.Pulse.isAdmin();
+    if (studioLocked) studioLocked.style.display = isAdmin ? "none" : "flex";
+    if (studioUnlocked) studioUnlocked.style.display = isAdmin ? "block" : "none";
+    if (studioBadge) {
+      studioBadge.textContent = isAdmin ? "Admin Unlocked" : "Admin Only";
+      studioBadge.className = `badge ${isAdmin ? "badge-green" : "badge-purple"}`;
+    }
+    if (isAdmin) {
+      loadStudioFacilities();
+      loadStudioFaqs();
+    }
+    window.Pulse.refreshIcons();
+  }
+
+  window.Pulse.onAuthChange(syncStudioAuth);
+  syncStudioAuth();
   loadAnalytics();
 });

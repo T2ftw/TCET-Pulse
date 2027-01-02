@@ -1,10 +1,10 @@
-# TCET Pulse — Intelligent Campus Brain
+# TCET Pulse — Intelligent Campus Brain & SafeRoute
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-tcet--pulse.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://tcet-pulse.vercel.app)
 
 > **Live Website:** [https://tcet-pulse.vercel.app](https://tcet-pulse.vercel.app)
 
-A full-stack campus intelligence platform built with **Python (Flask)**, **SQLite**, **HTML/CSS/JavaScript**, **Chart.js**, and **Lucide Icons**. It unifies campus announcements, event registrations, interactive facility navigation, AI-assisted grievance triage, data-driven intelligence dashboards, and a database-grounded campus assistant into a single cohesive web application.
+A full-stack campus intelligence and emergency evacuation platform built with **Python (Flask)**, **SQLite**, **HTML/CSS/JavaScript**, **Chart.js**, and **Lucide Icons**. It unifies campus announcements, event registrations, interactive facility navigation, **SafeRoute** hazard-aware Dijkstra evacuation & crowd simulation, AI-assisted grievance triage, data-driven intelligence dashboards with bulk CSV/JSON ingestion, and a database-grounded campus assistant into a single cohesive web application.
 
 ## Features & Modules
 
@@ -12,9 +12,9 @@ A full-stack campus intelligence platform built with **Python (Flask)**, **SQLit
 | --- | --- | --- |
 | **Unified Dashboard** | `/` | Live KPIs, period-switchable Chart.js activity trends (7d / 4w / 6m), pinned announcements, upcoming events, and priority grievance queue. |
 | **Campus Connect** | `/connect` | Announcements bulletin, searchable & category-filterable events, real SQLite-persisted seat registrations, and Admin publish/delete modals. |
-| **Campus Navigator** | `/navigator` | Interactive SVG campus wing map with 18 mapped locations, floor/type/search filters, live status & utilization bars, and server-side walking directions (`navigator/service.py`). |
+| **Campus Navigator & SafeRoute** | `/navigator` | Interactive SVG campus wing map with 18 mapped locations, 4 emergency exits, floor/type/search filters, walking directions (`navigator/service.py`), hazard-aware Dijkstra evacuation routing & crowd simulation (`navigator/saferoute.py`), and Admin hazard triggers. |
 | **Smart Grievance** | `/grievance` | Live Python NLP auto-classification preview while typing (`intelligence/classifier.py`), urgency score (0–100), department routing, SLA estimation, unique tracking IDs (`TCET-XXX`), and Admin resolution panel. |
-| **Campus Intelligence** | `/intelligence` | 4 interactive Chart.js visualizations (category doughnut, priority bar, reported-vs-resolved trend, facility utilization), recurring hotspot rankings, department SLA workload, automated Python insights, and CSV export. |
+| **Campus Intelligence** | `/intelligence` | 4 interactive Chart.js visualizations (category doughnut, priority bar, reported-vs-resolved trend, facility utilization), recurring hotspot rankings, department SLA workload, automated Python insights, CSV export, and **Admin Data Studio** (bulk CSV/JSON import + Facilities/FAQ manager). |
 | **TCET AI Assistant** | `/assistant` | Conversational campus assistant backed by `POST /api/assistant` querying live SQLite tables (`facilities`, `events`, `announcements`, `complaints`, `faqs`) with source badges and deep links. |
 
 ## Technology Stack
@@ -48,6 +48,7 @@ TCET-Pulse/
 ├── backend/
 │   ├── database.py            # SQLite schema initialization & realistic TCET seed data
 │   ├── auth.py                # Password hashing, cookie sessions & role decorators
+│   ├── importer.py            # Bulk CSV/JSON dataset importer & template generator
 │   └── routes.py              # All REST API Blueprints (/api/*)
 ├── intelligence/
 │   ├── classifier.py          # Rule-based NLP grievance classifier & SLA estimator
@@ -55,11 +56,12 @@ TCET-Pulse/
 ├── campus_connect/
 │   └── service.py             # Announcements, events & atomic RSVP logic
 ├── navigator/
-│   └── service.py             # Searchable campus directory & walking route generator
+│   ├── service.py             # Searchable campus directory & walking route generator
+│   └── saferoute.py           # Hazard-aware Dijkstra evacuation & crowd simulation
 ├── frontend/
 │   ├── index.html             # Unified Dashboard
 │   ├── pages/                 # connect.html, navigator.html, grievance.html, intelligence.html, assistant.html
-│   ├── css/                   # style.css, dashboard.css, modules.css, connect.css
+│   ├── css/                   # style.css, dashboard.css, modules.css, connect.css, halftone.css (Dark/Light)
 │   └── js/                    # api.js, script.js, dashboard.js, connect.js, navigator.js, grievance.js, intelligence.js, assistant.js
 ├── docs/
 │   └── ARCHITECTURE.md        # System architecture, ER schema, API contract & key concepts
@@ -109,12 +111,20 @@ http://127.0.0.1:5000
 | `GET / POST` | `/api/events` | Filter events or create (Admin) |
 | `POST` | `/api/events/<id>/register` | Toggle seat RSVP (authenticated users) |
 | `GET` | `/api/facilities` | Search/filter campus rooms, labs & departments |
+| `POST / PATCH / DELETE` | `/api/facilities` | Add, update, or delete campus facilities (Admin) |
 | `GET` | `/api/facilities/directions?from=&to=` | Generate walking directions |
+| `GET` | `/api/saferoute/status` | Active hazards, emergency exits & alert status |
+| `GET` | `/api/saferoute/evacuate?from=` | Hazard-aware Dijkstra safest exit route |
+| `GET` | `/api/saferoute/evacuate-all` | Batch evacuation routes for crowd simulation |
+| `POST / PATCH / DELETE` | `/api/saferoute/hazards` | Trigger, toggle, or clear campus hazards (Admin) |
 | `POST` | `/api/complaints/classify` | Real-time Python NLP preview |
 | `GET / POST` | `/api/complaints` | List/filter or submit complaints |
 | `PATCH / DELETE` | `/api/complaints/<id>` | Update status/resolution note or delete (Admin) |
 | `GET` | `/api/analytics` | Complete intelligence dashboard payload |
 | `GET` | `/api/analytics/export` | Download complaints CSV report |
+| `GET` | `/api/admin/import/template/<entity>` | Download CSV import template (Admin) |
+| `POST` | `/api/admin/import` | Bulk import `.csv` / `.json` datasets (Admin) |
+| `GET / POST / PATCH / DELETE` | `/api/faqs` | List or manage AI Assistant FAQs (Admin) |
 | `POST` | `/api/assistant` | Ask the live database-grounded campus assistant |
 
 ## Deployment (Vercel)

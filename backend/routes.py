@@ -7,6 +7,7 @@ from flask import Blueprint, Response, jsonify, request, session
 
 from backend.auth import admin_required, get_current_user, hash_password, login_required, verify_password
 from backend.database import get_connection
+from backend.importer import IMPORT_SCHEMAS, generate_template_csv, import_dataset, parse_rows
 from campus_connect.service import (
     create_announcement,
     create_event,
@@ -17,6 +18,7 @@ from campus_connect.service import (
 )
 from intelligence.analytics import export_complaints_csv, generate_analytics
 from intelligence.classifier import classify_complaint
+from navigator.saferoute import find_all_evacuation_routes, find_safest_evacuation_route, get_saferoute_status
 from navigator.service import build_directions, list_facilities
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -286,6 +288,187 @@ def api_directions():
     except LookupError as exc:
         return jsonify({"error": str(exc)}), 404
     return jsonify({"route": route})
+
+
+@api_bp.post("/facilities")
+@admin_required
+def api_create_facility():
+    data = request.get_json(silent=True) or {}
+    code = _clean(data.get("code")).upper()
+    name = _clean(data.get("name"))
+    ftype = _clean(data.get("type"))
+    department = _clean(data.get("department")) or "General"
+    building = _clean(data.get("building"))
+    floor = _clean(data.get("floor"))
+    room_number = _clean(data.get("room_number"))
+    status = _clean(data.get("status")) or "Open"
+    timings = _clean(data.get("timings")) or "8:30 AM - 5:30 PM"
+    description = _clean(data.get("description")) or f"{name} ({building})"
+    zone = _clean(data.get("zone")) or "Main Campus"
+
+    if not code or not name or not ftype or not building or not floor or not room_number:
+        return jsonify({"error": "Code, name, type, building, floor, and room number are required."}), 400
+
+    try:
+        capacity = max(1, int(data.get("capacity") or 40))
+        map_x = float(data.get("map_x") if data.get("map_x") not in (None, "") else 260)
+        map_y = float(data.get("map_y") if data.get("map_y") not in (None, "") else 200)
+        usage_score = max(0, min(100, int(data.get("usage_score") or 65)))
+    except (ValueError, TypeError):
+        return jsonify({"error": "Capacity, coordinates, and usage score must be valid numbers."}), 400
+
+    with get_connection() as conn:
+        if conn.execute("SELECT id FROM facilities WHERE code = ?", (code,)).fetchone():
+            return jsonify({"error": f"Facility code '{code}' already exists."}), 409
+        cur = conn.execute(
+            """
+            INSERT INTO facilities
+                (code, name, type, department, building, floor, room_number, status,
+                 timings, capacity, description, map_x, map_y, zone, usage_score)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (code, name, ftype, department, building, floor, room_number, status,
+             timings, capacity, description, map_x, map_y, zone, usage_score),
+        )
+        created = dict(conn.execute("SELECT * FROM facilities WHERE id = ?", (cur.lastrowid,)).fetchone())
+    return jsonify({"facility": created, "message": f"Facility {created['code']} added."}), 201
+
+
+@api_bp.patch("/facilities/<int:facility_id>")
+@admin_required
+def api_update_facility(facility_id: int):
+    data = request.get_json(silent=True) or {}
+    with get_connection() as conn:
+        existing = conn.execute("SELECT * FROM facilities WHERE id = ?", (facility_id,)).fetchone()
+        if not existing:
+            return jsonify({"error": "Facility not found."}), 404
+        row = dict(existing)
+        fields = {
+            "name": _clean(data.get("name")) or row["name"],
+            "type": _clean(data.get("type")) or row["type"],
+            "department": _clean(data.get("department")) or row["department"],
+            "building": _clean(data.get("building")) or row["building"],
+            "floor": _clean(data.get("floor")) or row["floor"],
+            "room_number": _clean(data.get("room_number")) or row["room_number"],
+            "status": _clean(data.get("status")) or row["status"],
+            "timings": _clean(data.get("timings")) or row["timings"],
+            "description": _clean(data.get("description")) or row["description"],
+            "zone": _clean(data.get("zone")) or row["zone"],
+            "capacity": max(1, int(data.get("capacity") if data.get("capacity") not in (None, "") else row["capacity"])),
+            "map_x": float(data.get("map_x") if data.get("map_x") not in (None, "") else row["map_x"]),
+            "map_y": float(data.get("map_y") if data.get("map_y") not in (None, "") else row["map_y"]),
+            "usage_score": max(0, min(100, int(data.get("usage_score") if data.get("usage_score") not in (None, "") else row["usage_score"]))),
+        }
+        conn.execute(
+            """
+            UPDATE facilities
+            SET name = ?, type = ?, department = ?, building = ?, floor = ?, room_number = ?,
+                status = ?, timings = ?, description = ?, zone = ?, capacity = ?, map_x = ?,
+                map_y = ?, usage_score = ?
+            WHERE id = ?
+            """,
+            (*fields.values(), facility_id),
+        )
+        updated = dict(conn.execute("SELECT * FROM facilities WHERE id = ?", (facility_id,)).fetchone())
+    return jsonify({"facility": updated, "message": f"Facility {updated['code']} updated."})
+
+
+@api_bp.delete("/facilities/<int:facility_id>")
+@admin_required
+def api_delete_facility(facility_id: int):
+    with get_connection() as conn:
+        cur = conn.execute("DELETE FROM facilities WHERE id = ?", (facility_id,))
+    if cur.rowcount == 0:
+        return jsonify({"error": "Facility not found."}), 404
+    return jsonify({"message": "Facility deleted."})
+
+
+# ---------------------------------------------------------------------------
+# SafeRoute — Intelligent Emergency Evacuation System
+# ---------------------------------------------------------------------------
+
+@api_bp.get("/saferoute/status")
+def api_saferoute_status():
+    return jsonify(get_saferoute_status())
+
+
+@api_bp.get("/saferoute/evacuate")
+def api_saferoute_evacuate():
+    from_code = _clean(request.args.get("from"))
+    if not from_code:
+        return jsonify({"error": "Starting facility 'from' code is required."}), 400
+    try:
+        route = find_safest_evacuation_route(from_code)
+    except LookupError as exc:
+        return jsonify({"error": str(exc)}), 404
+    return jsonify({"evacuation": route})
+
+
+@api_bp.get("/saferoute/evacuate-all")
+def api_saferoute_evacuate_all():
+    return jsonify({"routes": find_all_evacuation_routes()})
+
+
+@api_bp.post("/saferoute/hazards")
+@admin_required
+def api_create_hazard():
+    user = get_current_user()
+    data = request.get_json(silent=True) or {}
+    zone_or_code = _clean(data.get("zone_or_code"))
+    title = _clean(data.get("title"))
+    hazard_type = _clean(data.get("hazard_type")) or "Fire / Smoke"
+    severity = _clean(data.get("severity")) or "Critical"
+    if severity not in {"Warning", "Critical"}:
+        severity = "Critical"
+
+    if not zone_or_code or not title:
+        return jsonify({"error": "Location/code and hazard title are required."}), 400
+
+    with get_connection() as conn:
+        fac = conn.execute("SELECT * FROM facilities WHERE code = ?", (zone_or_code,)).fetchone()
+        if fac:
+            map_x = float(fac["map_x"])
+            map_y = float(fac["map_y"])
+            loc_label = f"{fac['name']} ({fac['room_number']})"
+        else:
+            map_x = float(data.get("map_x") if data.get("map_x") not in (None, "") else 362.0)
+            map_y = float(data.get("map_y") if data.get("map_y") not in (None, "") else 245.0)
+            loc_label = zone_or_code
+
+        radius = max(35.0, min(140.0, float(data.get("radius") or 68.0)))
+        cur = conn.execute(
+            """
+            INSERT INTO hazards (zone_or_code, title, severity, hazard_type, map_x, map_y, radius, is_active, reported_by)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+            """,
+            (loc_label, title, severity, hazard_type, map_x, map_y, radius, user["name"]),
+        )
+        created = dict(conn.execute("SELECT * FROM hazards WHERE id = ?", (cur.lastrowid,)).fetchone())
+
+    return jsonify({"hazard": created, "message": f"SafeRoute alert triggered: {created['title']}"}), 201
+
+
+@api_bp.patch("/saferoute/hazards/<int:hazard_id>")
+@admin_required
+def api_toggle_hazard(hazard_id: int):
+    data = request.get_json(silent=True) or {}
+    is_active = 1 if bool(data.get("is_active", False)) else 0
+    with get_connection() as conn:
+        cur = conn.execute("UPDATE hazards SET is_active = ? WHERE id = ?", (is_active, hazard_id))
+        if cur.rowcount == 0:
+            return jsonify({"error": "Hazard not found."}), 404
+        updated = dict(conn.execute("SELECT * FROM hazards WHERE id = ?", (hazard_id,)).fetchone())
+    return jsonify({"hazard": updated, "message": "Hazard status updated."})
+
+
+@api_bp.delete("/saferoute/hazards/<int:hazard_id>")
+@admin_required
+def api_delete_hazard(hazard_id: int):
+    with get_connection() as conn:
+        cur = conn.execute("DELETE FROM hazards WHERE id = ?", (hazard_id,))
+    if cur.rowcount == 0:
+        return jsonify({"error": "Hazard not found."}), 404
+    return jsonify({"message": "Hazard cleared."})
 
 
 # ---------------------------------------------------------------------------
@@ -648,4 +831,130 @@ def api_assistant():
             "What events are happening soon?",
             "How many complaints are pending?",
         ],
+    })
+
+
+# ---------------------------------------------------------------------------
+# Admin FAQ Management & Bulk CSV/JSON Data Import
+# ---------------------------------------------------------------------------
+
+@api_bp.get("/faqs")
+def api_list_faqs():
+    with get_connection() as conn:
+        rows = conn.execute("SELECT * FROM faqs ORDER BY id DESC").fetchall()
+    return jsonify({"faqs": [dict(r) for r in rows]})
+
+
+@api_bp.post("/faqs")
+@admin_required
+def api_create_faq():
+    data = request.get_json(silent=True) or {}
+    question = _clean(data.get("question"))
+    answer = _clean(data.get("answer"))
+    keywords = _clean(data.get("keywords"))
+    category = _clean(data.get("category")) or "General"
+    related_page = _clean(data.get("related_page")) or "/assistant"
+
+    if not question or not answer or not keywords:
+        return jsonify({"error": "Question, answer, and keywords are required."}), 400
+
+    with get_connection() as conn:
+        cur = conn.execute(
+            "INSERT INTO faqs (question, answer, keywords, category, related_page) VALUES (?, ?, ?, ?, ?)",
+            (question, answer, keywords, category, related_page),
+        )
+        created = dict(conn.execute("SELECT * FROM faqs WHERE id = ?", (cur.lastrowid,)).fetchone())
+    return jsonify({"faq": created, "message": "FAQ added to Assistant knowledge base."}), 201
+
+
+@api_bp.patch("/faqs/<int:faq_id>")
+@admin_required
+def api_update_faq(faq_id: int):
+    data = request.get_json(silent=True) or {}
+    with get_connection() as conn:
+        existing = conn.execute("SELECT * FROM faqs WHERE id = ?", (faq_id,)).fetchone()
+        if not existing:
+            return jsonify({"error": "FAQ not found."}), 404
+        row = dict(existing)
+        conn.execute(
+            """
+            UPDATE faqs
+            SET question = ?, answer = ?, keywords = ?, category = ?, related_page = ?
+            WHERE id = ?
+            """,
+            (
+                _clean(data.get("question")) or row["question"],
+                _clean(data.get("answer")) or row["answer"],
+                _clean(data.get("keywords")) or row["keywords"],
+                _clean(data.get("category")) or row["category"],
+                _clean(data.get("related_page")) or row["related_page"],
+                faq_id,
+            ),
+        )
+        updated = dict(conn.execute("SELECT * FROM faqs WHERE id = ?", (faq_id,)).fetchone())
+    return jsonify({"faq": updated, "message": "FAQ updated."})
+
+
+@api_bp.delete("/faqs/<int:faq_id>")
+@admin_required
+def api_delete_faq(faq_id: int):
+    with get_connection() as conn:
+        cur = conn.execute("DELETE FROM faqs WHERE id = ?", (faq_id,))
+    if cur.rowcount == 0:
+        return jsonify({"error": "FAQ not found."}), 404
+    return jsonify({"message": "FAQ deleted."})
+
+
+@api_bp.get("/admin/import/schemas")
+@admin_required
+def api_import_schemas():
+    return jsonify({"schemas": IMPORT_SCHEMAS})
+
+
+@api_bp.get("/admin/import/template/<entity>")
+@admin_required
+def api_import_template(entity: str):
+    try:
+        csv_text = generate_template_csv(entity)
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404
+    return Response(
+        csv_text,
+        mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=tcet-pulse-{entity}-template.csv"},
+    )
+
+
+@api_bp.post("/admin/import")
+@admin_required
+def api_admin_import():
+    user = get_current_user()
+    if request.files.get("file"):
+        uploaded = request.files["file"]
+        entity = _clean(request.form.get("entity"))
+        mode = _clean(request.form.get("mode")) or "upsert"
+        filename = (uploaded.filename or "").lower()
+        fmt = "json" if filename.endswith(".json") else "csv"
+        raw_data = uploaded.read().decode("utf-8-sig", errors="replace")
+    else:
+        data = request.get_json(silent=True) or {}
+        entity = _clean(data.get("entity"))
+        mode = _clean(data.get("mode")) or "upsert"
+        fmt = _clean(data.get("format"))
+        raw_data = data.get("data")
+
+    if not entity:
+        return jsonify({"error": "Target dataset 'entity' is required."}), 400
+
+    try:
+        rows = parse_rows(fmt, raw_data)
+        summary = import_dataset(entity, rows, mode=mode, user_id=user["id"])
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404
+    except (ValueError, Exception) as exc:
+        return jsonify({"error": f"Import failed: {exc}"}), 400
+
+    return jsonify({
+        "summary": summary,
+        "message": f"Imported {summary['inserted']} new and updated {summary['updated']} {entity} record(s).",
     })

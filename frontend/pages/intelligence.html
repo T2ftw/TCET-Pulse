@@ -75,6 +75,7 @@
           </div>
           <div class="hero-actions">
             <button class="btn btn-secondary" id="refreshAnalyticsBtn" type="button"><i data-lucide="refresh-cw"></i> Refresh Data</button>
+            <button class="btn btn-secondary" id="jumpDataStudioBtn" type="button"><i data-lucide="database"></i> Import / Manage Data</button>
             <a class="btn btn-primary" href="/api/analytics/export"><i data-lucide="download"></i> Export CSV Report</a>
           </div>
         </section>
@@ -154,6 +155,142 @@
                 </thead>
                 <tbody id="deptTableBody"></tbody>
               </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Admin Data Studio: Bulk CSV/JSON Import + Facilities & FAQ Manager -->
+        <section id="adminDataStudio" class="panel" style="margin-top:22px;">
+          <div class="panel-header" style="margin-bottom:14px;">
+            <div>
+              <h2>Admin Data Studio</h2>
+              <p>Feed real campus data into SQLite via bulk CSV/JSON import or manage Campus Navigator facilities &amp; AI Assistant FAQs.</p>
+            </div>
+            <span class="badge badge-purple" id="studioRoleBadge">Admin Only</span>
+          </div>
+
+          <div id="studioLockedNotice" style="padding:16px;border-radius:11px;background:#0d1527;border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <strong style="display:block;font-size:13.5px;">Sign in as Admin to import or edit real campus data</strong>
+              <span style="font-size:12px;color:var(--muted);">Use Demo Admin or your admin credentials to unlock CSV/JSON uploads, facility pins, and FAQ management.</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="studioSignInBtn" type="button"><i data-lucide="shield-check"></i> Sign In as Admin</button>
+          </div>
+
+          <div id="studioUnlockedBody" style="display:none;">
+            <div class="auth-tabs" style="max-width:520px;margin-bottom:16px;">
+              <button type="button" class="auth-tab active" data-studio-tab="import">Bulk CSV / JSON Import</button>
+              <button type="button" class="auth-tab" data-studio-tab="facilities">Facilities &amp; Map Pins</button>
+              <button type="button" class="auth-tab" data-studio-tab="faqs">Assistant FAQs</button>
+            </div>
+
+            <!-- Tab 1: Bulk Import -->
+            <div id="studioTabImport">
+              <form id="bulkImportForm" class="form-grid">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="importEntity">Target Dataset</label>
+                    <select class="select" id="importEntity">
+                      <option value="facilities">Campus Facilities &amp; Map Pins</option>
+                      <option value="events">Campus Events</option>
+                      <option value="announcements">Announcements &amp; Notices</option>
+                      <option value="complaints">Grievances / Complaints (Auto-NLP)</option>
+                      <option value="faqs">AI Assistant FAQs</option>
+                      <option value="activity_logs">Dashboard Activity Series</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="importMode">Import Mode</label>
+                    <select class="select" id="importMode">
+                      <option value="upsert">Add / Update existing records (Recommended)</option>
+                      <option value="replace">Replace all existing records in this table</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="importFile">Upload .CSV or .JSON File</label>
+                    <input class="input" id="importFile" type="file" accept=".csv,.json,text/csv,application/json">
+                  </div>
+                  <div class="form-group" style="justify-content:end;">
+                    <label>&nbsp;</label>
+                    <a class="btn btn-secondary" id="downloadTemplateBtn" href="/api/admin/import/template/facilities"><i data-lucide="file-down"></i> Download CSV Template</a>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="importPaste">Or Paste CSV / JSON Directly</label>
+                  <textarea class="input" id="importPaste" rows="5" placeholder="Paste CSV rows (with header) or a JSON array of objects..."></textarea>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <button class="btn btn-primary" type="submit" id="runImportBtn"><i data-lucide="upload"></i> Import Data Now</button>
+                  <span id="importResultText" style="font-size:12px;color:var(--muted);"></span>
+                </div>
+              </form>
+            </div>
+
+            <!-- Tab 2: Facilities Manager -->
+            <div id="studioTabFacilities" style="display:none;">
+              <form id="addFacilityForm" class="form-grid" style="margin-bottom:18px;padding:14px;border-radius:11px;background:#0d1527;border:1px solid var(--border);">
+                <strong style="font-size:13px;">Add Campus Facility / Map Pin</strong>
+                <div class="form-row-2">
+                  <div class="form-group"><label for="facCode">Code (Unique)</label><input class="input" id="facCode" placeholder="e.g. COMP-LAB-5" required></div>
+                  <div class="form-group"><label for="facName">Name</label><input class="input" id="facName" placeholder="e.g. AI Research Lab" required></div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group"><label for="facType">Type</label><input class="input" id="facType" placeholder="Laboratory / Department / Amenity" value="Laboratory" required></div>
+                  <div class="form-group"><label for="facDept">Department</label><input class="input" id="facDept" placeholder="e.g. Computer Engineering" value="Computer Engineering"></div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group"><label for="facBuilding">Building</label><input class="input" id="facBuilding" placeholder="e.g. Main Block" value="Main Block" required></div>
+                  <div class="form-group"><label for="facFloor">Floor</label><input class="input" id="facFloor" placeholder="e.g. Floor 3" value="Floor 3" required></div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group"><label for="facRoom">Room Number</label><input class="input" id="facRoom" placeholder="e.g. 308" required></div>
+                  <div class="form-group"><label for="facZone">Zone</label><input class="input" id="facZone" placeholder="North Wing / South Wing" value="North Wing"></div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group"><label for="facX">Map X (0–800)</label><input class="input" id="facX" type="number" value="280"></div>
+                  <div class="form-group"><label for="facY">Map Y (0–440)</label><input class="input" id="facY" type="number" value="120"></div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group"><label for="facTimings">Timings</label><input class="input" id="facTimings" value="8:30 AM - 5:30 PM"></div>
+                  <div class="form-group"><label for="facStatus">Status</label>
+                    <select class="select" id="facStatus"><option>Open</option><option>Busy</option><option>Closed</option><option>Maintenance</option></select>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit" style="justify-self:start;"><i data-lucide="plus"></i> Add Facility</button>
+              </form>
+
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead><tr><th>Code</th><th>Name</th><th>Location</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="studioFacilitiesBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Tab 3: FAQs Manager -->
+            <div id="studioTabFaqs" style="display:none;">
+              <form id="addFaqForm" class="form-grid" style="margin-bottom:18px;padding:14px;border-radius:11px;background:#0d1527;border:1px solid var(--border);">
+                <strong style="font-size:13px;">Add AI Assistant FAQ</strong>
+                <div class="form-group"><label for="faqQuestion">Question</label><input class="input" id="faqQuestion" placeholder="e.g. Where do I collect my bonafide certificate?" required></div>
+                <div class="form-group"><label for="faqAnswer">Answer</label><textarea class="input" id="faqAnswer" rows="2" placeholder="Exact answer shown by the Assistant..." required></textarea></div>
+                <div class="form-row-2">
+                  <div class="form-group"><label for="faqKeywords">Search Keywords</label><input class="input" id="faqKeywords" placeholder="bonafide certificate office document" required></div>
+                  <div class="form-group"><label for="faqCategory">Category</label><input class="input" id="faqCategory" value="General"></div>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit" style="justify-self:start;"><i data-lucide="plus"></i> Add FAQ</button>
+              </form>
+
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead><tr><th>Question</th><th>Category</th><th>Keywords</th><th>Action</th></tr></thead>
+                  <tbody id="studioFaqsBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>

@@ -1,0 +1,421 @@
+/* ==========================================================================
+   TCET Pulse — Uniform Acid Yellow Halftone Theme (Dark & Light Mode)
+   ========================================================================== */
+
+:root {
+  --bg: #0b0b0e;
+  --sidebar: #101014;
+  --surface: #15151a;
+  --surface-2: #1c1c23;
+  --border: rgba(242, 242, 239, 0.18);
+  --text: #f2f2ef;
+  --muted: #9e9ea8;
+  --blue: #f3e82b;
+  --purple: #f3e82b;
+  --green: #f3e82b;
+  --orange: #f3e82b;
+  --accent: #f3e82b;
+  --accent-ink: #0b0b0e;
+  --accent-soft: rgba(243, 232, 43, 0.16);
+  --accent-border: rgba(243, 232, 43, 0.5);
+  --shadow-color: rgba(244, 63, 127, 0.45);
+  --dot-color: rgba(242, 242, 239, 0.08);
+  --font: "DM Sans", sans-serif;
+  --heading: "Plus Jakarta Sans", sans-serif;
+}
+
+html[data-theme="light"] {
+  --bg: #f4f3ed;
+  --sidebar: #eceae1;
+  --surface: #ffffff;
+  --surface-2: #f0eee5;
+  --border: rgba(17, 17, 21, 0.2);
+  --text: #111115;
+  --muted: #52525e;
+  --accent: #f3e82b;
+  --accent-ink: #111115;
+  --accent-soft: rgba(243, 232, 43, 0.35);
+  --accent-border: #111115;
+  --shadow-color: rgba(244, 63, 127, 0.75);
+  --dot-color: rgba(17, 17, 21, 0.085);
+}
+
+/* Halftone dot-matrix paper canvas */
+body {
+  background-color: var(--bg) !important;
+  background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px) !important;
+  background-size: 10px 10px !important;
+  color: var(--text) !important;
+}
+
+/* Sidebar */
+.sidebar {
+  background-color: var(--sidebar) !important;
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px) !important;
+  background-size: 8px 8px !important;
+  border-right: 1.5px solid var(--border) !important;
+  border-left: 5px solid var(--accent) !important;
+}
+
+.brand-mark {
+  border-radius: 6px !important;
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border: 1.5px solid var(--accent-ink) !important;
+  box-shadow: 3px 3px 0 var(--shadow-color) !important;
+}
+
+.brand-name b {
+  color: var(--accent) !important;
+}
+
+html[data-theme="light"] .brand-name b {
+  background: var(--accent);
+  color: var(--accent-ink) !important;
+  padding: 0 5px;
+  border-radius: 4px;
+}
+
+.nav-link {
+  border-radius: 6px !important;
+  border: 1px solid transparent;
+  color: var(--muted) !important;
+}
+
+.nav-link.active {
+  background-color: var(--accent-soft) !important;
+  border-color: var(--accent-border) !important;
+  color: var(--text) !important;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--shadow-color) !important;
+}
+
+.nav-link:hover:not(.active) {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+.ai-tag {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  font-weight: 800 !important;
+  border-radius: 4px !important;
+}
+
+/* Topbar */
+.topbar {
+  background: var(--sidebar) !important;
+  border-bottom: 1.5px solid var(--border) !important;
+}
+
+.system-status,
+.icon-button,
+.auth-chip-btn,
+.period-select {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 5px !important;
+}
+
+.period-select:hover {
+  border-color: var(--accent-border) !important;
+}
+
+.system-status span {
+  background: var(--accent) !important;
+  box-shadow: 0 0 6px var(--accent) !important;
+}
+
+/* Typography & Eyebrows */
+.eyebrow,
+.assistant-kicker {
+  color: var(--accent) !important;
+  letter-spacing: 2px !important;
+}
+
+html[data-theme="light"] .eyebrow,
+html[data-theme="light"] .assistant-kicker {
+  color: var(--text) !important;
+}
+
+.eyebrow-line {
+  background: var(--accent) !important;
+  height: 2.5px !important;
+}
+
+.welcome-section h1 span:first-child,
+.page-hero h1 span,
+.assistant-card h2 span,
+.stat-value span {
+  color: var(--accent) !important;
+}
+
+html[data-theme="light"] .welcome-section h1 span:first-child,
+html[data-theme="light"] .page-hero h1 span,
+html[data-theme="light"] .assistant-card h2 span,
+html[data-theme="light"] .stat-value span {
+  background: var(--accent);
+  color: var(--accent-ink) !important;
+  padding: 0 6px;
+  border-radius: 4px;
+}
+
+/* Cards, Panels, Modals */
+.panel,
+.stat-card,
+.module-card,
+.insight-card,
+.date-card,
+.help-card,
+.modal-dialog,
+.chat-shell,
+.assistant-card,
+.ai-preview-card,
+.alert-banner.info {
+  background-color: var(--surface) !important;
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px) !important;
+  background-size: 9px 9px !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease !important;
+}
+
+.panel:hover,
+.stat-card:hover,
+.module-card:hover,
+.insight-card:hover,
+.date-card:hover,
+.help-card:hover,
+.chat-shell:hover,
+.assistant-card:hover,
+.ai-preview-card:hover,
+.announcement-item:hover,
+.prompt-chip:hover {
+  border-color: var(--accent) !important;
+  box-shadow: 5px 5px 0 #f43f7f !important;
+  transform: translate(-1px, -1px);
+}
+
+html[data-theme="light"] .panel:hover,
+html[data-theme="light"] .stat-card:hover,
+html[data-theme="light"] .module-card:hover,
+html[data-theme="light"] .insight-card:hover,
+html[data-theme="light"] .date-card:hover,
+html[data-theme="light"] .help-card:hover,
+html[data-theme="light"] .chat-shell:hover,
+html[data-theme="light"] .assistant-card:hover,
+html[data-theme="light"] .ai-preview-card:hover,
+html[data-theme="light"] .announcement-item:hover,
+html[data-theme="light"] .prompt-chip:hover {
+  border-color: #111115 !important;
+  box-shadow: 5px 5px 0 #f43f7f !important;
+}
+
+/* Uniform Acid-Yellow Icons */
+.stat-icon,
+.stat-icon.blue,
+.stat-icon.orange,
+.stat-icon.purple,
+.stat-icon.green,
+.announcement-icon,
+.announcement-blue,
+.announcement-purple,
+.announcement-green,
+.help-icon,
+.assistant-orb,
+.date-icon {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border: 1.5px solid var(--accent-border) !important;
+  border-radius: 5px !important;
+}
+
+html[data-theme="light"] .stat-icon,
+html[data-theme="light"] .announcement-icon,
+html[data-theme="light"] .help-icon,
+html[data-theme="light"] .assistant-orb,
+html[data-theme="light"] .date-icon {
+  color: var(--accent-ink) !important;
+}
+
+.announcement-category,
+.help-link {
+  color: var(--accent) !important;
+}
+
+html[data-theme="light"] .announcement-category,
+html[data-theme="light"] .help-link {
+  color: var(--text) !important;
+  font-weight: 700;
+}
+
+/* Buttons */
+.btn,
+.assistant-button {
+  border-radius: 5px !important;
+  font-weight: 700 !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+.btn-primary,
+.assistant-button {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border: 1.5px solid var(--accent-ink) !important;
+  box-shadow: 3px 3px 0 #f43f7f !important;
+}
+
+.btn-primary:hover,
+.assistant-button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #f43f7f !important;
+}
+
+.btn-secondary {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  border: 1.5px solid var(--border) !important;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent-border) !important;
+}
+
+/* Badges, Pills, Progress Bars */
+.badge,
+.pill-btn,
+.auth-tab,
+.role-pill {
+  border-radius: 4px !important;
+}
+
+.badge-blue,
+.badge-purple,
+.badge-green,
+.badge-orange,
+.badge-cyan {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--accent-border) !important;
+}
+
+html[data-theme="light"] .badge-blue,
+html[data-theme="light"] .badge-purple,
+html[data-theme="light"] .badge-green,
+html[data-theme="light"] .badge-orange,
+html[data-theme="light"] .badge-cyan {
+  color: var(--accent-ink) !important;
+}
+
+.pill-btn.active,
+.auth-tab.active {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border-color: var(--accent-ink) !important;
+  font-weight: 700 !important;
+}
+
+.progress-fill {
+  background: var(--accent) !important;
+}
+
+/* Inputs & Textareas */
+.input,
+.select,
+.textarea,
+textarea,
+textarea.input {
+  background: var(--surface-2) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 5px !important;
+  color: var(--text) !important;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus,
+textarea:focus,
+textarea.input:focus {
+  border-color: var(--accent-border) !important;
+}
+
+/* Avatar */
+.avatar {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border: 1.5px solid var(--accent-ink) !important;
+  border-radius: 6px !important;
+}
+
+/* Graph Legend Dots */
+.dot-blue {
+  background: var(--accent) !important;
+}
+
+.dot-purple {
+  background: var(--muted) !important;
+}
+
+/* Assistant Chat */
+.chat-header {
+  background: var(--surface-2) !important;
+  border-bottom: 1.5px solid var(--border) !important;
+}
+
+.chat-bubble.bot {
+  background: var(--surface-2) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 6px !important;
+  color: var(--text) !important;
+}
+
+.chat-bubble.user {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border: 1.5px solid var(--accent-ink) !important;
+  border-radius: 6px !important;
+  font-weight: 600;
+}
+
+.prompt-chip {
+  background: var(--surface-2) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 5px !important;
+  color: var(--text) !important;
+}
+
+.prompt-chip:hover {
+  border-color: var(--accent-border) !important;
+}
+
+/* Campus Map SVG container */
+.campus-map-box {
+  background: #0d0d12 !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 6px !important;
+}
+
+html[data-theme="light"] .campus-map-box {
+  background: #f9f8f3 !important;
+}
+
+html[data-theme="light"] .campus-map-svg rect[rx="16"] {
+  fill: #ffffff !important;
+  stroke: rgba(17, 17, 21, 0.35) !important;
+}
+
+html[data-theme="light"] .campus-map-svg text {
+  fill: #111115 !important;
+}
+
+html[data-theme="light"] .campus-map-svg #grid path {
+  stroke: rgba(17, 17, 21, 0.08) !important;
+}
+
+html[data-theme="light"] .campus-map-svg path[stroke-dasharray="4 4"] {
+  stroke: rgba(17, 17, 21, 0.25) !important;
+}

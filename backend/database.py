@@ -140,6 +140,20 @@ def init_db() -> None:
                 engagement_score INTEGER NOT NULL,
                 sort_order INTEGER NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS hazards (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                zone_or_code TEXT NOT NULL,
+                title TEXT NOT NULL,
+                severity TEXT NOT NULL CHECK(severity IN ('Warning', 'Critical')) DEFAULT 'Critical',
+                hazard_type TEXT NOT NULL DEFAULT 'Fire / Smoke',
+                map_x REAL NOT NULL,
+                map_y REAL NOT NULL,
+                radius REAL NOT NULL DEFAULT 68,
+                is_active INTEGER NOT NULL DEFAULT 1,
+                reported_by TEXT NOT NULL DEFAULT 'Campus Safety',
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
             """
         )
 

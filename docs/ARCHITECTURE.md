@@ -8,10 +8,14 @@ flowchart LR
     API --> AUTH["Session & RBAC (backend/auth.py)"]
     API --> CC["Campus Connect (campus_connect/service.py)"]
     API --> NAV["Campus Navigator (navigator/service.py)"]
+    API --> SR["SafeRoute Dijkstra (navigator/saferoute.py)"]
+    API --> IMP["Bulk CSV/JSON Importer (backend/importer.py)"]
     API --> NLP["Python NLP Classifier (intelligence/classifier.py)"]
     API --> ANA["Intelligence Engine (intelligence/analytics.py)"]
     CC --> DB[("SQLite (instance/campus.db)")]
     NAV --> DB
+    SR --> DB
+    IMP --> DB
     NLP --> DB
     ANA --> DB
     AUTH --> DB
@@ -86,6 +90,17 @@ erDiagram
         text keywords
         text category
     }
+    hazards {
+        int id PK
+        text zone_or_code
+        text title
+        text severity
+        text hazard_type
+        real map_x
+        real map_y
+        real radius
+        int is_active
+    }
 ```
 
 ## 3. Smart Grievance Classification Pipeline
@@ -100,7 +115,14 @@ erDiagram
    - Score ≥ 50 → **Medium** (24-hour SLA)
    - Score < 50 → **Low** (72-hour SLA)
 
-## 4. Key Concepts Demonstrated
+## 4. SafeRoute Emergency Evacuation Pipeline (`navigator/saferoute.py`)
+
+1. **Corridor Graph** — Models campus wings, walkways, and 4 emergency exits (`EXIT-NORTH`, `EXIT-WEST`, `EXIT-EAST`, `EXIT-SOUTH`) on the 800×440 SVG coordinate space.
+2. **Hazard Collision Detection** — Checks point-to-segment distance against every active row in `hazards` (`is_active = 1`). Any corridor segment passing within `hazard.radius` is marked blocked.
+3. **Dijkstra Shortest-Safe-Path** — Computes the shortest unobstructed path from any starting facility to all 4 exits, automatically rerouting around blocked zones (with a high-cost fallback only if every exit is surrounded).
+4. **Crowd Simulation & Cross-Page Alerting** — `GET /api/saferoute/evacuate-all` computes evacuation paths for all 18 locations simultaneously to animate crowd movement on `/navigator`, while `script.js` polls `/api/saferoute/status` to show a global evacuation banner across all pages.
+
+## 5. Key Concepts Demonstrated
 
 - **Flask Application Factory Pattern** (`create_app()`) with **Blueprints** (`api_bp`).
 - **Relational Database Design** in SQLite with foreign keys, `UNIQUE` constraints, and parameterized queries (SQL injection prevention).

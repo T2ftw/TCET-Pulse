@@ -1,16 +1,16 @@
 
 :root {
-  --bg: #090e1b;
-  --sidebar: #0c1222;
-  --surface: #111a2d;
-  --surface-2: #151f34;
-  --border: rgba(148, 163, 184, 0.12);
-  --text: #edf2ff;
-  --muted: #8995ad;
-  --blue: #638cff;
-  --purple: #9a7bff;
+  --bg: #0b0b0e;
+  --sidebar: #101015;
+  --surface: #15151b;
+  --surface-2: #1d1d25;
+  --border: rgba(242, 242, 239, 0.18);
+  --text: #f2f2ef;
+  --muted: #a0a0ad;
+  --blue: #f3e82b;
+  --purple: #f43f7f;
   --green: #42d6a4;
-  --orange: #ffb86b;
+  --orange: #f3e82b;
   --font: "DM Sans", sans-serif;
   --heading: "Plus Jakarta Sans", sans-serif;
 }

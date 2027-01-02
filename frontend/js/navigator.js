@@ -7,6 +7,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const esc = window.Pulse.escapeHtml;
   const mapPinsLayer = document.getElementById("mapPinsLayer");
   const routeLineLayer = document.getElementById("routeLineLayer");
+  const hazardLayer = document.getElementById("hazardLayer");
+  const exitPinsLayer = document.getElementById("exitPinsLayer");
+  const simAgentsLayer = document.getElementById("simAgentsLayer");
   const directoryGrid = document.getElementById("facilityDirectory");
   const searchInput = document.getElementById("facilitySearch");
   const typeFilters = document.getElementById("facilityTypeFilters");
@@ -143,6 +146,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const options = items.map((f) => `<option value="${esc(f.code)}">${esc(f.name)} (${esc(f.room_number)})</option>`).join("");
     fromSelect.innerHTML = options;
     toSelect.innerHTML = options;
+    const hazSelect = document.getElementById("hazardLocationSelect");
+    if (hazSelect) hazSelect.innerHTML = options;
     if (items.length > 1) {
       fromSelect.value = items[0].code;
       toSelect.value = items.find((f) => f.code === "INNOV-402")?.code || items[1].code;
@@ -228,5 +233,263 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("findRouteBtn").addEventListener("click", computeDirections);
 
-  loadFacilities(true);
+  // -------------------------------------------------------------------------
+  // SafeRoute Emergency Evacuation Controls
+  // -------------------------------------------------------------------------
+  async function loadSafeRouteStatus() {
+    try {
+      const data = await window.Pulse.api("/api/saferoute/status");
+      const hazards = data.hazards || [];
+      const exits = data.exits || [];
+
+      if (exitPinsLayer) {
+        exitPinsLayer.innerHTML = exits.map((ex) => `
+          <g transform="translate(${ex.map_x}, ${ex.map_y})">
+            <rect x="-11" y="-11" width="22" height="22" rx="6" fill="#22c55e" stroke="#090e1b" stroke-width="2"/>
+            <text x="0" y="4" text-anchor="middle" fill="#052e16" font-size="10" font-weight="800">E</text>
+            <title>SAFE EXIT: ${esc(ex.name)} (${esc(ex.zone)})</title>
+          </g>
+        `).join("");
+      }
+
+      if (hazardLayer) {
+        hazardLayer.innerHTML = hazards.map((h) => `
+          <g transform="translate(${h.map_x}, ${h.map_y})">
+            <circle r="${h.radius}" fill="#ef4444" fill-opacity="0.16" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/>
+            <circle r="10" fill="#ef4444" stroke="#090e1b" stroke-width="2"/>
+            <title>HAZARD: ${esc(h.title)} (${esc(h.hazard_type)})</title>
+          </g>
+        `).join("");
+      }
+
+      const badge = document.getElementById("safeRouteStatusBadge");
+      if (badge) {
+        badge.textContent = hazards.length ? `${hazards.length} Active Hazard(s)` : "All Clear";
+        badge.className = `badge ${hazards.length ? "badge-red" : "badge-green"}`;
+      }
+
+      const list = document.getElementById("activeHazardsList");
+      if (list) {
+        const isAdmin = window.Pulse.isAdmin();
+        list.innerHTML = hazards.length
+          ? hazards.map((h) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);font-size:12px;">
+                <div>
+                  <strong style="color:#fca5a5;">${esc(h.title)}</strong>
+                  <span style="display:block;font-size:11px;color:var(--muted);">${esc(h.zone_or_code)} · ${esc(h.hazard_type)}</span>
+                </div>
+                ${isAdmin ? `<button class="btn btn-secondary btn-sm" data-clear-hazard="${h.id}" type="button">Clear</button>` : ""}
+              </div>
+            `).join("")
+          : `<span style="font-size:12px;color:var(--muted);">No active hazards reported. Campus corridors are clear.</span>`;
+
+        list.querySelectorAll("[data-clear-hazard]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              await window.Pulse.api(`/api/saferoute/hazards/${btn.dataset.clearHazard}`, { method: "DELETE" });
+              window.Pulse.showToast("Hazard cleared.");
+              loadSafeRouteStatus();
+            } catch (err) {
+              window.Pulse.showToast(err.message, true);
+            }
+          });
+        });
+      }
+    } catch {
+      // SafeRoute status optional
+    }
+  }
+
+  async function computeSafeEvacuation() {
+    const from = selectedCode || fromSelect.value;
+    if (!from) return;
+    try {
+      const data = await window.Pulse.api(`/api/saferoute/evacuate?from=${encodeURIComponent(from)}`);
+      const ev = data.evacuation;
+      const pts = ev.waypoints.map((w) => `${w.x},${w.y}`).join(" ");
+      routeLineLayer.innerHTML = `
+        <polyline points="${pts}" fill="none" stroke="#22c55e" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+
+      routeResult.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;border-radius:9px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);font-size:12px;">
+          <strong style="color:#86efac;">SAFEROUTE → ${esc(ev.exit.name)}</strong>
+          <span style="color:#bbf7d0;">~${ev.distance_meters}m (${ev.estimated_seconds}s)</span>
+        </div>
+        <div class="route-steps">
+          ${ev.steps.map((s, idx) => `
+            <div class="route-step">
+              <div class="route-step-num" style="background:rgba(34,197,94,0.2);color:#86efac;">${idx + 1}</div>
+              <div>${esc(s)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      window.Pulse.showToast(`Safest exit: ${ev.exit.name}`);
+    } catch (err) {
+      window.Pulse.showToast(err.message, true);
+    }
+  }
+
+  document.getElementById("findSafeExitBtn")?.addEventListener("click", computeSafeEvacuation);
+  document.getElementById("heroEvacuateBtn")?.addEventListener("click", computeSafeEvacuation);
+
+  // -------------------------------------------------------------------------
+  // Crowd Evacuation Simulation Mode (All Dots Move Along SafeRoutes)
+  // -------------------------------------------------------------------------
+  let simRafId = null;
+  let simRunning = false;
+  const runSimBtn = document.getElementById("runSimulationBtn");
+  const simCounterBadge = document.getElementById("simCounterBadge");
+
+  function stopSimulation() {
+    simRunning = false;
+    if (simRafId) cancelAnimationFrame(simRafId);
+    simRafId = null;
+    if (simAgentsLayer) simAgentsLayer.innerHTML = "";
+    if (runSimBtn) runSimBtn.innerHTML = `<i data-lucide="play"></i> Run Simulation`;
+    if (simCounterBadge) simCounterBadge.style.display = "none";
+    window.Pulse.refreshIcons();
+  }
+
+  async function startSimulation() {
+    if (simRunning) {
+      stopSimulation();
+      return;
+    }
+    try {
+      const data = await window.Pulse.api("/api/saferoute/evacuate-all");
+      const routes = data.routes || [];
+      if (!routes.length) return;
+
+      // Draw subtle all-route guide lines
+      routeLineLayer.innerHTML = routes
+        .map((r) => {
+          const pts = r.waypoints.map((w) => `${w.x},${w.y}`).join(" ");
+          return `<polyline points="${pts}" fill="none" stroke="rgba(0, 230, 118, 0.25)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>`;
+        })
+        .join("");
+
+      // Build animated crowd agents (2 agents per mapped location)
+      const agents = [];
+      routes.forEach((r) => {
+        if (r.waypoints.length < 2) return;
+        const segLens = [];
+        let totalLen = 0;
+        for (let i = 0; i < r.waypoints.length - 1; i++) {
+          const len = Math.hypot(
+            r.waypoints[i + 1].x - r.waypoints[i].x,
+            r.waypoints[i + 1].y - r.waypoints[i].y
+          );
+          segLens.push(len);
+          totalLen += len;
+        }
+        for (let k = 0; k < 2; k++) {
+          agents.push({
+            waypoints: r.waypoints,
+            segLens,
+            totalLen: Math.max(1, totalLen),
+            progress: -k * 0.14 - Math.random() * 0.08,
+            speed: 0.0042 + Math.random() * 0.0018,
+            color: k === 0 ? "#f3e82b" : "#00e676",
+            jitterX: (Math.random() - 0.5) * 6,
+            jitterY: (Math.random() - 0.5) * 6,
+            done: false,
+          });
+        }
+      });
+
+      simRunning = true;
+      if (runSimBtn) runSimBtn.innerHTML = `<i data-lucide="square"></i> Stop Simulation`;
+      if (simCounterBadge) {
+        simCounterBadge.style.display = "inline-flex";
+        simCounterBadge.textContent = `0 / ${agents.length} evacuated`;
+      }
+      window.Pulse.refreshIcons();
+      window.Pulse.showToast(`Simulating ${agents.length} people evacuating via SafeRoute!`);
+
+      function step() {
+        if (!simRunning) return;
+        let evacuated = 0;
+        const circles = [];
+
+        for (const a of agents) {
+          a.progress += a.speed;
+          if (a.progress >= 1) {
+            a.progress = 1;
+            a.done = true;
+            evacuated++;
+            continue;
+          }
+          const t = Math.max(0, a.progress);
+          let targetDist = t * a.totalLen;
+          let x = a.waypoints[0].x;
+          let y = a.waypoints[0].y;
+          for (let i = 0; i < a.segLens.length; i++) {
+            if (targetDist <= a.segLens[i] || i === a.segLens.length - 1) {
+              const frac = a.segLens[i] > 0 ? targetDist / a.segLens[i] : 1;
+              x = a.waypoints[i].x + (a.waypoints[i + 1].x - a.waypoints[i].x) * frac;
+              y = a.waypoints[i].y + (a.waypoints[i + 1].y - a.waypoints[i].y) * frac;
+              break;
+            }
+            targetDist -= a.segLens[i];
+          }
+          circles.push(
+            `<circle cx="${(x + a.jitterX).toFixed(1)}" cy="${(y + a.jitterY).toFixed(1)}" r="4.5" fill="${a.color}" stroke="#0b0b0e" stroke-width="1.2"/>`
+          );
+        }
+
+        if (simAgentsLayer) simAgentsLayer.innerHTML = circles.join("");
+        if (simCounterBadge) simCounterBadge.textContent = `${evacuated} / ${agents.length} evacuated`;
+
+        if (evacuated < agents.length) {
+          simRafId = requestAnimationFrame(step);
+        } else {
+          window.Pulse.showToast(`Simulation complete: all ${agents.length} evacuated safely!`);
+          if (runSimBtn) runSimBtn.innerHTML = `<i data-lucide="rotate-ccw"></i> Replay Simulation`;
+          simRunning = false;
+          window.Pulse.refreshIcons();
+        }
+      }
+
+      simRafId = requestAnimationFrame(step);
+    } catch (err) {
+      window.Pulse.showToast(err.message, true);
+    }
+  }
+
+  runSimBtn?.addEventListener("click", startSimulation);
+
+  document.getElementById("triggerHazardForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const payload = {
+        zone_or_code: document.getElementById("hazardLocationSelect").value,
+        title: document.getElementById("hazardTitleInput").value,
+        hazard_type: document.getElementById("hazardTypeSelect").value,
+        severity: "Critical",
+      };
+      const res = await window.Pulse.api("/api/saferoute/hazards", { method: "POST", body: payload });
+      window.Pulse.showToast(res.message);
+      document.getElementById("hazardTitleInput").value = "";
+      await loadSafeRouteStatus();
+      await computeSafeEvacuation();
+    } catch (err) {
+      window.Pulse.showToast(err.message, true);
+    }
+  });
+
+  function syncSafeRouteAdmin() {
+    const box = document.getElementById("adminHazardBox");
+    if (box) box.style.display = window.Pulse.isAdmin() ? "block" : "none";
+    loadSafeRouteStatus();
+  }
+
+  window.Pulse.onAuthChange(syncSafeRouteAdmin);
+  loadFacilities(true).then(() => {
+    syncSafeRouteAdmin();
+    if (new URLSearchParams(window.location.search).get("evacuate") === "1") {
+      computeSafeEvacuation();
+    }
+  });
 });

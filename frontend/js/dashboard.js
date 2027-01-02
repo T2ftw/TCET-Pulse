@@ -33,13 +33,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const blueGradient = ctx.createLinearGradient(0, 0, 0, 230);
-    blueGradient.addColorStop(0, "rgba(99, 140, 255, 0.30)");
-    blueGradient.addColorStop(1, "rgba(99, 140, 255, 0.00)");
+    const yellowGradient = ctx.createLinearGradient(0, 0, 0, 230);
+    yellowGradient.addColorStop(0, "rgba(243, 232, 43, 0.28)");
+    yellowGradient.addColorStop(1, "rgba(243, 232, 43, 0.00)");
 
-    const purpleGradient = ctx.createLinearGradient(0, 0, 0, 230);
-    purpleGradient.addColorStop(0, "rgba(167, 139, 250, 0.22)");
-    purpleGradient.addColorStop(1, "rgba(167, 139, 250, 0.00)");
+    const inkGradient = ctx.createLinearGradient(0, 0, 0, 230);
+    inkGradient.addColorStop(0, "rgba(160, 160, 173, 0.20)");
+    inkGradient.addColorStop(1, "rgba(160, 160, 173, 0.00)");
 
     activityChart = new Chart(ctx, {
       type: "line",
@@ -49,26 +49,30 @@ document.addEventListener("DOMContentLoaded", () => {
           {
             label: "Campus Activity",
             data: activity.events,
-            borderColor: "#7197ff",
-            backgroundColor: blueGradient,
+            borderColor: "#f3e82b",
+            backgroundColor: yellowGradient,
             fill: true,
-            tension: 0.42,
+            tension: 0.35,
             borderWidth: 2.5,
-            pointRadius: 3.5,
+            pointRadius: 4,
             pointHoverRadius: 6,
-            pointBackgroundColor: "#7197ff",
+            pointBackgroundColor: "#f3e82b",
+            pointBorderColor: "#0b0b0e",
+            pointBorderWidth: 1.5,
           },
           {
             label: "Engagement Index",
             data: activity.engagement,
-            borderColor: "#aa91ff",
-            backgroundColor: purpleGradient,
+            borderColor: "#9e9ea8",
+            backgroundColor: inkGradient,
             fill: true,
-            tension: 0.42,
+            tension: 0.35,
             borderWidth: 2.5,
-            pointRadius: 3.5,
+            pointRadius: 4,
             pointHoverRadius: 6,
-            pointBackgroundColor: "#aa91ff",
+            pointBackgroundColor: "#9e9ea8",
+            pointBorderColor: "#0b0b0e",
+            pointBorderWidth: 1.5,
           },
         ],
       },
@@ -79,11 +83,11 @@ document.addEventListener("DOMContentLoaded", () => {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "#1b2640",
-            titleColor: "#fff",
-            bodyColor: "#cbd5e1",
-            borderColor: "rgba(148,163,184,0.22)",
-            borderWidth: 1,
+            backgroundColor: "#15151a",
+            titleColor: "#f3e82b",
+            bodyColor: "#f2f2ef",
+            borderColor: "#f3e82b",
+            borderWidth: 1.5,
             padding: 11,
           },
         },
