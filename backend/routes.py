@@ -1,6 +1,7 @@
 """REST API Blueprints connecting all TCET Pulse modules to SQLite and Python intelligence."""
 
 import re
+import uuid
 from datetime import datetime
 from typing import Any
 from flask import Blueprint, Response, jsonify, request, session
@@ -456,8 +457,7 @@ def api_create_complaint():
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     with get_connection() as conn:
-        next_num = (conn.execute("SELECT COALESCE(MAX(id), 0) FROM complaints").fetchone()[0]) + 101
-        tracking_code = f"TCET-{next_num}"
+        temp_code = f"TMP-{uuid.uuid4().hex}"
         cur = conn.execute(
             """
             INSERT INTO complaints (
@@ -468,7 +468,7 @@ def api_create_complaint():
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', '', ?, ?)
             """,
             (
-                tracking_code,
+                temp_code,
                 user["id"] if user else None,
                 reporter_name,
                 title,
@@ -484,7 +484,10 @@ def api_create_complaint():
                 now_str,
             ),
         )
-        complaint = dict(conn.execute("SELECT * FROM complaints WHERE id = ?", (cur.lastrowid,)).fetchone())
+        row_id = cur.lastrowid
+        tracking_code = f"TCET-{100 + row_id}"
+        conn.execute("UPDATE complaints SET tracking_code = ? WHERE id = ?", (tracking_code, row_id))
+        complaint = dict(conn.execute("SELECT * FROM complaints WHERE id = ?", (row_id,)).fetchone())
 
     return jsonify({
         "complaint": complaint,

@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+import uuid
 from datetime import datetime
 from typing import Any
 
@@ -322,8 +323,8 @@ def import_dataset(
                     status = "Pending"
 
                 now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                tracking_code = _next_tracking_code(conn)
-                conn.execute(
+                temp_code = f"TMP-{uuid.uuid4().hex}"
+                cur = conn.execute(
                     """
                     INSERT INTO complaints
                         (tracking_code, user_id, reporter_name, title, description, location,
@@ -332,7 +333,7 @@ def import_dataset(
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
-                        tracking_code,
+                        temp_code,
                         user_id,
                         _clean(row.get("reporter_name")) or "Imported Record",
                         title,
@@ -349,6 +350,11 @@ def import_dataset(
                         now_str,
                         now_str,
                     ),
+                )
+                row_id = cur.lastrowid
+                conn.execute(
+                    "UPDATE complaints SET tracking_code = ? WHERE id = ?",
+                    (f"TCET-{100 + row_id}", row_id),
                 )
                 inserted += 1
 

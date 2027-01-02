@@ -17,9 +17,11 @@ DB_PATH = Path(os.environ.get("TCET_PULSE_DB", DEFAULT_DB_PATH))
 def get_connection() -> Iterator[sqlite3.Connection]:
     """Open a SQLite connection, commit/rollback atomically, and always close."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")
+    conn.execute("PRAGMA journal_mode = WAL")
     try:
         yield conn
         conn.commit()
