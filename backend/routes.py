@@ -694,7 +694,31 @@ def api_assistant():
                 ],
             })
 
-    # 2. Live events queries
+    # 2. Available labs query (check before generic "upcoming" events so "upcoming labs" returns labs)
+    if any(k in lower for k in ["which lab", "available lab", "list lab", "laboratories", "all lab", "labs"]):
+        labs = [f for f in facilities if f["type"] in ("Lab", "Laboratory")]
+        dept_matches = [
+            lab for lab in labs
+            if any(t in f"{lab['name']} {lab['department']}".lower() for t in tokens if len(t) > 2 and t not in {"lab", "labs", "what", "are", "for", "the", "upcoming", "available", "department"})
+        ]
+        shown = dept_matches or labs
+        lines = [
+            f"• {lab['name']} ({lab['department']}) — {lab['building']}, {lab['floor']}, Room {lab['room_number']} (Status: {lab['status']}, {lab['timings']})"
+            for lab in shown
+        ]
+        return jsonify({
+            "reply": "Here are the matching laboratories from the Campus Navigator database:\n" + "\n".join(lines),
+            "source": "Campus Navigator DB",
+            "confidence": 95,
+            "action": {"label": "Open Campus Navigator", "href": "/navigator"},
+            "suggestions": [
+                "Where is the Computer Engineering department?",
+                "What events are happening soon?",
+                "How do I report a broken projector?",
+            ],
+        })
+
+    # 3. Live events queries
     if any(k in lower for k in ["event", "hackathon", "workshop", "fest", "cultural", "sports", "happening", "this week", "upcoming"]):
         if events:
             preview = events[:4]
@@ -711,7 +735,7 @@ def api_assistant():
                 ],
             })
 
-    # 3. Live announcements queries
+    # 4. Live announcements queries
     if any(k in lower for k in ["announcement", "notice", "update", "news", "exam schedule", "timetable"]):
         top_news = announcements[:3]
         lines = [f"• [{a['category']}] {a['title']} — {a['description']}" for a in top_news]
@@ -724,25 +748,6 @@ def api_assistant():
                 "What events are happening soon?",
                 "What are the Central Library timings?",
                 "Where is the Examination Cell?",
-            ],
-        })
-
-    # 4. Available labs query
-    if any(k in lower for k in ["which lab", "available lab", "list lab", "laboratories", "all lab"]):
-        labs = [f for f in facilities if f["type"] == "Lab"]
-        lines = [
-            f"• {lab['name']} — {lab['building']}, {lab['floor']}, Room {lab['room_number']} (Status: {lab['status']})"
-            for lab in labs
-        ]
-        return jsonify({
-            "reply": "Here are TCET's laboratories and their current availability:\n" + "\n".join(lines),
-            "source": "Campus Navigator DB",
-            "confidence": 95,
-            "action": {"label": "Open Campus Navigator", "href": "/navigator"},
-            "suggestions": [
-                "Where is the Computer Engineering department?",
-                "What events are happening soon?",
-                "How do I report a broken projector?",
             ],
         })
 
